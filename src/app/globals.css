@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* "Marker": a monochrome product with one highlighter-pink accent, used only where the product points at evidence.
+   Light = cool fog and ink. Dark = near-black glass and bone text. Each palette is drawn separately, not inverted. */
+:root {
+  --background: #eceef2;
+  --foreground: #10131a;
+  --muted: #dfe3ea;
+  --muted-foreground: #464d5e;
+  --card: #f8f9fb;
+  --border: #c9cfdb;
+  --rule: #10131a;
+  --primary: #10131a;
+  --primary-foreground: #f8f9fb;
+  --marker: #ff3d94;
+  --signal: #c2005c;
+  --amber: #8a4a00;
+  --ok: #0b6b49;
+  --ring: #c2005c;
+}
+.dark {
+  --background: #090a0f;
+  --foreground: #eceef5;
+  --muted: #161924;
+  --muted-foreground: #9aa2b8;
+  --card: #10121a;
+  --border: #262b3b;
+  --rule: #eceef5;
+  --primary: #eceef5;
+  --primary-foreground: #0a0b10;
+  --marker: #ff5aa9;
+  --signal: #ff86bd;
+  --amber: #ffc561;
+  --ok: #62e3ac;
+  --ring: #ff86bd;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-marker: var(--marker);
+  --color-signal: var(--signal);
+  --color-amber: var(--amber);
+  --color-ok: var(--ok);
+  --color-ring: var(--ring);
+  --font-sans: var(--f-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--f-code), ui-monospace, monospace;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+}
+
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-feature-settings: "tnum" 1; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1 { font-weight: 700; } h2, h3 { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+::selection { background: color-mix(in oklab, var(--marker) 40%, transparent); }
+
+/* The highlighter: the one signature element. Used on the hero phrase and on every evidence line. */
+.mk { background-image: linear-gradient(transparent 58%, color-mix(in oklab, var(--marker) 42%, transparent) 58% 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.12em; }
+.line-ev { background: color-mix(in oklab, var(--marker) 7%, transparent); box-shadow: inset 3px 0 0 color-mix(in oklab, var(--marker) 45%, transparent); }
+.line-sel { background: color-mix(in oklab, var(--marker) 26%, transparent); box-shadow: inset 4px 0 0 var(--marker); }
+.kicker { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-foreground); }
+.ticket { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem; }
+.ticket::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0.5rem 0 0 0.5rem; background: var(--bar, var(--foreground)); }
+.dotgrid { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; mask-image: linear-gradient(180deg, #000 20%, transparent 90%); }
+
+/* Motion: 150-250ms transforms and one-time entrance. Reduced motion kills all of it. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes draw { from { stroke-dashoffset: var(--len, 300); } to { stroke-dashoffset: 0; } }
+@keyframes sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rise { animation: rise 240ms cubic-bezier(.2,.7,.2,1) both; }
+.draw { stroke-dasharray: var(--len, 300); animation: draw 900ms 200ms cubic-bezier(.4,0,.2,1) both; }
+.sweep { transform-origin: left; animation: sweep 600ms 120ms cubic-bezier(.2,.7,.2,1) both; }
+button, a, summary, label, select, input { transition: background-color 150ms, border-color 150ms, transform 150ms, color 150ms; }
+button:active:not(:disabled) { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
