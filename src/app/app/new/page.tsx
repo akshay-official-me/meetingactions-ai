@@ -9,6 +9,7 @@ import { AIModePanel } from "@/components/kit/ai-mode-panel";
 import { IconPlay, IconUpload } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
 import { Button, Card, Confirm, Field, fieldCls, PageHeader } from "@/components/kit/ui";
+import { LongText } from "@/components/app/long-text";
 import { addMeeting, saveCompose } from "@/lib/actions";
 import { allowed, type Compose } from "@/lib/db";
 import { seriesList } from "@/lib/derive";
@@ -44,7 +45,6 @@ export default function NewMeeting() {
       if (ok && id) router.push(meetingHref(id));
     }, useRules);
   };
-  const over = c.transcript.length >= MAX_CHARS;
   return (
     <>
       <PageHeader title="New meeting" sub="Paste a transcript. What you type here is saved as you go." />
@@ -58,8 +58,8 @@ export default function NewMeeting() {
           <Field label="Series (optional)" hint="Meetings in one series show what is still open from last time." className="mt-3">
             <input disabled={locked} value={c.series} maxLength={80} list="series" onChange={(e) => set({ series: e.target.value })} className={fieldCls} /></Field>
           <datalist id="series">{seriesList(s).map((x) => <option key={x} value={x} />)}</datalist>
-          <Field label="Transcript" className="mt-3" hint={`One line per turn, "Name: text", timestamps optional. ${c.transcript.length.toLocaleString("en-GB")} of ${MAX_CHARS.toLocaleString("en-GB")} characters${over ? " (full)" : ""}. It stays in this browser unless you use your own AI key.`}>
-            <textarea disabled={locked} value={c.transcript} maxLength={MAX_CHARS} onChange={(e) => set({ transcript: e.target.value })} rows={11} spellCheck={false}
+          <Field label="Transcript" className="mt-3" hint={`One line per turn, "Name: text", timestamps optional. ${c.transcript.length.toLocaleString("en-GB")} of ${MAX_CHARS.toLocaleString("en-GB")} characters. It stays in this browser unless you use your own AI key.`}>
+            <LongText printId="print-compose" disabled={locked} value={c.transcript} limit={MAX_CHARS} onValue={(v) => set({ transcript: v })} rows={11} spellCheck={false}
               placeholder={"[00:01:12] Priya Nair: Marcus, can you send the revised rota by Thursday?\n[00:01:20] Marcus Webb: Sure, I'll do that."} className={`${fieldCls} font-mono text-[12.5px] leading-relaxed`} /></Field>
           <ReaderStatus r={reader} onRetry={() => read()} onRules={() => read(true)} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -71,7 +71,8 @@ export default function NewMeeting() {
                 const f = e.target.files?.[0]; e.target.value = "";
                 if (!f) return;
                 if (f.size > 500_000) return toast("That file is too large. Use a text transcript under 500 KB.", { bad: true });
-                const text = (await f.text()).slice(0, MAX_CHARS);
+                const text = await f.text();
+                if (text.length > MAX_CHARS) return toast(`That file has ${text.length.toLocaleString("en-GB")} characters and the limit is ${MAX_CHARS.toLocaleString("en-GB")}. Nothing was loaded.`, { bad: true });
                 const now = latest().compose;
                 replace({ ...now, title: now.title || f.name.replace(/\.\w+$/, ""), transcript: text }, "Use the file");
               }} />

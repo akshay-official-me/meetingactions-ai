@@ -44,7 +44,7 @@ function Wording({ item, meeting, onDone }: { item: Item; meeting: string; onDon
     <div className="mt-2">
       <label className="kicker block" htmlFor={`w-${item.id}`}>Task wording</label>
       <textarea id={`w-${item.id}`} autoFocus rows={2} maxLength={300} value={text} onChange={(e) => { setValue(e.target.value); latest.current = e.target.value; }} onBlur={() => commit.current()} className={cn(fieldCls, "mt-1")} />
-      <div className="mt-2 flex flex-wrap items-center gap-2"><Button variant="outline" onClick={onDone}>Done editing</Button>{!text.trim() && <span role="alert" className="text-xs text-amber">Empty wording is not saved.</span>}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-2"><Button variant="outline" onClick={onDone}>Done editing</Button>{text.length >= 300 && <span role="alert" className="text-xs text-amber">At the 300-character limit: anything past it was not added.</span>}{!text.trim() && <span role="alert" className="text-xs text-amber">Empty wording is not saved.</span>}</div>
     </div>
   );
 }

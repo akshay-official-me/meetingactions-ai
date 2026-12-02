@@ -18,6 +18,7 @@ import { MAX_CHARS, parseTranscript } from "@/lib/transcript";
 import type { Item, Meeting } from "@/lib/types";
 import { latest } from "@/lib/use-db";
 import { DraftCard, NothingSent } from "./draft-card";
+import { LongText } from "./long-text";
 import { DateInput, ItemCard } from "./item-card";
 import { meetingHref, RoleNote, SampleChip, StatusChip } from "./parts";
 import { ReaderStatus } from "./reader-status";
@@ -108,7 +109,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
               </section>
             )}
           </div>
-          <div ref={pane} className="min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:self-start">
+          <div ref={pane} data-print-flow className="min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:self-start">
             <h2 className="kicker mb-2">Transcript</h2>
             <TranscriptView lines={parsed.lines} evidenceLines={lineSets.ev} selected={lineSets.on} scrollTo={sel} />
           </div>
@@ -191,7 +192,7 @@ function TranscriptTab({ m, canEdit }: { m: Meeting; canEdit: boolean }) {
   return (
     <div className="max-w-3xl">
       <Field label="Transcript" hint={`Edits are saved as you type. Actions only change when you read it again. ${text.length.toLocaleString("en-GB")} of ${MAX_CHARS.toLocaleString("en-GB")} characters.`}>
-        <textarea readOnly={!canEdit || reader.busy} value={text} maxLength={MAX_CHARS} rows={18} spellCheck={false} onChange={(e) => act((x) => saveTranscriptEdit(x, m.id, e.target.value))} className={`${fieldCls} font-mono text-[12.5px] leading-relaxed`} />
+        <LongText printId="print-transcript" readOnly={!canEdit || reader.busy} value={text} limit={MAX_CHARS} rows={18} spellCheck={false} onValue={(v) => act((x) => saveTranscriptEdit(x, m.id, v))} className={`${fieldCls} font-mono text-[12.5px] leading-relaxed`} />
       </Field>
       {dirty && <Note tone="amber" className="mt-2">Unread edits: the actions and drafts still reflect the earlier text.</Note>}
       <ReaderStatus r={reader} onRetry={() => reread()} onRules={() => reread(true)} />

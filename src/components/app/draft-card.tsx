@@ -6,11 +6,12 @@ import { Button, Card, Confirm, fieldCls, linkCls, Note } from "@/components/kit
 import { useToast } from "@/components/kit/toast";
 import { addAudit, decideDraft, keepDraft, releasable, replaceDraft, saveDraft } from "@/lib/actions";
 import { formatDate } from "@/lib/dates";
-import { allowed } from "@/lib/db";
+import { allowed, MAX_BODY } from "@/lib/db";
 import { download, slug } from "@/lib/download";
 import { buildEml, type Draft } from "@/lib/email";
 import type { Meeting } from "@/lib/types";
 import { latest } from "@/lib/use-db";
+import { LongText } from "./long-text";
 import { DraftChip, meetingHref } from "./parts";
 import { useAct, useWorkspace } from "./workspace";
 
@@ -65,9 +66,11 @@ export function DraftCard({ m, d, showMeeting }: { m: Meeting; d: Draft; showMee
           </div>
         )}
         <label htmlFor={`s-${id}`} className="kicker mt-3 block">Subject</label>
-        <input id={`s-${id}`} readOnly={!canEdit} maxLength={200} value={d.subject} onChange={(e) => edit({ subject: e.target.value })} className={`${fieldCls} mt-1`} />
+        <input id={`s-${id}`} readOnly={!canEdit} value={d.subject} onChange={(e) => edit({ subject: e.target.value })} className={`${fieldCls} mt-1 print:hidden`} />
+        <p className="hidden break-words text-sm print:block">{d.subject}</p>
         <label htmlFor={`b-${id}`} className="kicker mt-3 block">Message</label>
-        <textarea id={`b-${id}`} readOnly={!canEdit} value={d.body} onChange={(e) => edit({ body: e.target.value })} rows={11} className={`${fieldCls} mt-1 font-mono text-[12.5px] leading-relaxed`} />
+        <LongText id={`b-${id}`} printId="print-body" readOnly={!canEdit} value={d.body} limit={MAX_BODY} onValue={(body) => edit({ body })} rows={11} aria-describedby={`c-${id}`} className={`${fieldCls} mt-1 font-mono text-[12.5px] leading-relaxed`} />
+        <p id={`c-${id}`} className="no-print mt-1 text-xs text-muted-foreground">{d.body.length.toLocaleString("en-GB")} of {MAX_BODY.toLocaleString("en-GB")} characters{d.body.length > MAX_BODY ? ". Longer than the limit as generated: you can trim it, not add to it." : ""}</p>
         <div className="no-print mt-3 flex flex-wrap items-center gap-2">
           {d.status !== "approved" ? (
             <Button disabled={blocked || !canDecide} onClick={() => act((x) => decideDraft(x, m.id, d.owner, "approved", d.print), `Draft for ${d.owner} approved`)}><IconCheck />Approve this draft</Button>

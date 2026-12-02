@@ -1,4 +1,4 @@
-import { allowed, emptyCompose, isObj, MAX_AUDIT, MAX_BODY, MAX_ITEMS, MAX_MEETINGS, MAX_SUBJECT, MAX_TEXT, me, ROLE_LABEL, safeName, type Compose, type Role, type Settings, type State } from "./db";
+import { allowed, emptyCompose, isObj, MAX_AUDIT, MAX_BODY, MAX_ITEMS, MAX_MEETINGS, MAX_STORED_BODY, MAX_SUBJECT, MAX_TEXT, me, ROLE_LABEL, safeName, type Compose, type Role, type Settings, type State } from "./db";
 import { buildDraft, draftOwners, draftState, factsPrint, handWritten } from "./email";
 import { formatDate, isIso } from "./dates";
 import { MAX_CHARS, normalise, parseTranscript, quoteInLine } from "./transcript";
@@ -242,7 +242,11 @@ function target(s: State, id: string, owner: string): { m: Meeting; d: DraftStat
 export function saveDraft(s: State, id: string, owner: string, text: { subject: string; body: string }): Result {
   const t = target(s, id, owner); if ("error" in t) return fail(s, t.error);
   const cur = buildDraft(t.m, owner, s.settings);
-  const subject = text.subject.slice(0, MAX_SUBJECT), body = text.body.slice(0, MAX_BODY);
+  // Over-long text is refused whole, never cut. A long generated message may still be trimmed.
+  const tooLong = (next: string, was: string, max: number) => next.length > max && next.length > was.length;
+  if (tooLong(text.subject, cur.subject, MAX_SUBJECT)) return fail(s, `The subject can be ${MAX_SUBJECT} characters at most. Nothing was changed.`);
+  if (tooLong(text.body, cur.body, MAX_BODY) || text.body.length > MAX_STORED_BODY) return fail(s, `The message can be ${MAX_BODY.toLocaleString("en-GB")} characters at most; that was ${text.body.length.toLocaleString("en-GB")}. Nothing was changed.`);
+  const { subject, body } = text;
   if (subject === cur.subject && body === cur.body) return { s };
   const next: DraftState = { status: "pending", subject, body, basis: handWritten(t.d) ? t.d.basis : cur.facts };
   const n = setDraft(s, t.m, owner, next);
