@@ -1,3 +1,39 @@
+# QA retest: MeetingActions, live https://meetingactions-ai.pages.dev, commit d674262
+
+**Verdict: PASS.** All six defects below are fixed on live; 3 low items remain, none blocking. Checked 2 Dec 2026 (IST) by QA & Security Engineer. Live JS chunks match a clean local build.
+**Design review: no generic AI look: PASS**
+
+## The six defects, retested on live
+1. Older Undo vs newer hand-written work: FIXED. Wording and owner repros keep the newer value and its flag through "Read again". Neighbours also pass: due date set twice; clear then set; undo "done" after an owner change; done, reopen, done; undo on a removed item.
+2. Damaged saved data: FIXED. `clockOrigin` -1e18, `audit[].at` "2026" and "March 1, 2026", API key `createdAt` "2026": no error screen, and writes still work (also with `nextId` 1e308). Fuzz on a local build identical to live: 90 saved fields x 17 bad values, 16 pages each: no error screen. A forced shell crash shows "Something went wrong"; its reset asks first and works.
+3. Over-long text: FIXED. Email 12,015, subject 250, transcript and new meeting 60,013, 60,013-character file: all refused with a message, earlier text unchanged. A 12,000-character email survives reload.
+4. Landing hydration #418: not reproduced. Live: 200 dark loads (4 parallel), 600 (24 parallel), 150 light, plus 150 signed-in loads across public and app pages: 0 errors, 0 theme flips. Local: 300, 0. The two new unit tests only check code structure; these runtime loads are the evidence.
+5. Print or PDF from dark: FIXED (browser print emulation). Meeting, Emails, Transcript, Approvals, Analytics print light, no text under 3:1 contrast, no clipped boxes, full transcript and message bodies.
+6. AI key on provider switch: FIXED. Cleared on every switch; not in localStorage, sessionStorage or cookies; gone after sign-out, also from another tab. Mocked Anthropic call received only the Anthropic key; a 401 changes nothing.
+
+## Open, LOW (not blocking)
+1. A long paste is still cut without a warning in "Add from a line" > "What has to happen" (300) and Settings > "Email sign-off" (200). Repro: paste 457 characters; only 300 / 200 stay. The task wording box also cuts, but says so. Fix: use `LongText` in `meeting-view.tsx` (add dialog) and `settings/page.tsx`.
+2. Edge: set owner Priya, Marcus, Priya, then click Undo on the oldest toast: owner returns to unassigned although Priya was the last pick (current value equals that toast's result). Fix if wanted: compare a per-field change counter instead of the value.
+3. README "Not verified" is out of date: this retest and a landing Lighthouse run are done.
+- Polish carried over: hero animations 600-900 ms (bar 150-250); some actions show "Needs your call" twice; checkboxes look unthemed in dark.
+
+## Regression and gates
+- Clean clone: `npm ci`, lint, tsc, 99/99 unit, build, `npm audit` 0 (also `--omit=dev`). Repo browser + axe tests against live, Chromium + Firefox: 44 passed, 4 skipped.
+- 18 routes at 360 and 1280, light and dark (72 loads): no sideways scroll, right theme, no page errors.
+- Approvals: reopen, archive, undo archive, undo reject, edit then revert all end "pending"; archived cannot be approved or copied; approval survives reload; hand-written draft text kept through reject + undo.
+- Security headers present on live; no token or key patterns in the new commits.
+- Lighthouse mobile, landing, 3 runs: performance 91-94, LCP 2.4-3.0 s; accessibility, best practices, SEO 100.
+
+## Design review (`docs/design-review/qa3-*`: overview, meeting, emails; 1280 and 360; light and dark)
+PASS. Same identity, type, spacing, empty states and copy as judged for 32590cc; the visible additions (character counter, refusal messages) fit it. Reduced motion respected.
+
+## Unverified
+Own AI key against a real provider; WebKit/Safari; screen readers; real phone; paper or saved-PDF layout (print checked by emulation); Lighthouse on signed-in pages; research file not re-reviewed (unchanged).
+
+---
+
+# Earlier report (32590cc, FAIL)
+
 # QA: MeetingActions upgrade, live https://meetingactions-ai.pages.dev, commit 32590cc
 
 **Verdict: FAIL** (2 blockers, 3 medium, 1 low). Checked 2 Dec 2026 (IST) by QA & Security Engineer. Live JS chunks match a clean local build (12/12).
