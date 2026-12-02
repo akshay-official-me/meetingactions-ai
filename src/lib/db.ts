@@ -26,6 +26,8 @@ export const MAX_MEETINGS = 100;
 export const MAX_ITEMS = 120;
 export const MAX_TEXT = 300;
 export const MAX_BODY = 12_000;
+/** Larger than any generated message (every item at full length), so a saved one is never cut on reload. */
+export const MAX_STORED_BODY = 60_000;
 export const MAX_SUBJECT = 200;
 /** The sample workspace clock starts here and then runs in real time, so "overdue" stays believable. */
 export const SAMPLE_START = Date.parse("2026-12-02T09:00:00Z");
@@ -41,10 +43,16 @@ type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown, fallback = "", max = MAX_TEXT) => (typeof v === "string" ? v.slice(0, max) : fallback);
 const optStr = (v: unknown, max = MAX_TEXT) => (typeof v === "string" ? v.slice(0, max) : undefined);
-const num = (v: unknown, fallback: number) => (Number.isFinite(v) ? (v as number) : fallback);
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const isTime = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
-const time = (v: unknown) => (isTime(v) ? v : new Date(SAMPLE_START).toISOString());
+/** Any readable timestamp in a sensible range, rewritten as full ISO so screens can slice and format it. */
+const optTime = (v: unknown): string | undefined => {
+  const t = typeof v === "string" ? Date.parse(v) : NaN;
+  return t >= Date.UTC(2000, 0, 1) && t < Date.UTC(2100, 0, 1) ? new Date(t).toISOString() : undefined;
+};
+const time = (v: unknown) => optTime(v) ?? new Date(SAMPLE_START).toISOString();
+/** Counter-sized whole numbers only, so adding one always gives a new value. */
+const count = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) < 1e12;
+const origin = (v: unknown) => (typeof v === "number" && v >= Date.UTC(2020, 0, 1) && v <= Date.now() ? v : 0);
 const day = (v: unknown): v is string => typeof v === "string" && isIso(v);
 /** Ids are object keys, so they are limited to a safe shape. */
 export const safeId = (v: unknown): v is string => typeof v === "string" && /^[a-z]{1,3}-[a-z0-9-]{1,40}$/i.test(v);
@@ -70,15 +78,15 @@ function item(raw: unknown): Item | null {
     ambiguities: action ? ambiguities(intact ? raw.ambiguities : null, owner, due) : [],
     rule: str(raw.rule, "saved item"), dueText: optStr(raw.dueText), dueNote: optStr(raw.dueNote),
     humanOwner: intact && raw.humanOwner === true, humanDue: intact && raw.humanDue === true,
-    humanText: raw.humanText === true, manual: raw.manual === true, done: raw.done === true, doneAt: isTime(raw.doneAt) ? raw.doneAt : undefined,
+    humanText: raw.humanText === true, manual: raw.manual === true, done: raw.done === true, doneAt: optTime(raw.doneAt),
   };
 }
 function draft(raw: unknown): DraftState | null {
   if (!isObj(raw)) return null;
   const status = raw.status === "approved" || raw.status === "rejected" ? raw.status : "pending";
   return {
-    status, subject: optStr(raw.subject, MAX_SUBJECT), body: optStr(raw.body, MAX_BODY), basis: optStr(raw.basis, 80),
-    approvedPrint: status === "approved" ? optStr(raw.approvedPrint, 80) : undefined, approvedBy: optStr(raw.approvedBy), approvedAt: isTime(raw.approvedAt) ? raw.approvedAt : undefined,
+    status, subject: optStr(raw.subject, MAX_SUBJECT), body: optStr(raw.body, MAX_STORED_BODY), basis: optStr(raw.basis, 80),
+    approvedPrint: status === "approved" ? optStr(raw.approvedPrint, 80) : undefined, approvedBy: optStr(raw.approvedBy), approvedAt: optTime(raw.approvedAt),
   };
 }
 function engine(raw: unknown): EngineInfo {
@@ -113,21 +121,23 @@ export function parseState(raw: string | null): State {
     const c = isObj(j.compose) ? j.compose : {};
     const s = isObj(j.settings) ? j.settings : {};
     const o = isObj(j.onboarding) ? j.onboarding : {};
+    const audit = unique(arr(j.audit).flatMap((a) => (isObj(a) && count(a.id) && typeof a.detail === "string"
+      ? [{ id: a.id, at: time(a.at), meeting: str(a.meeting, "", 50), type: str(a.type, "note", 30), detail: a.detail.slice(0, 600), actor: str(a.actor, "Unknown", 80) }] : []))).slice(-MAX_AUDIT);
+    const notices = unique(arr(j.notices).flatMap((n) => (isObj(n) && count(n.id) && typeof n.title === "string"
+      ? [{ id: n.id, at: time(n.at), title: n.title.slice(0, 120), body: str(n.body), href: typeof n.href === "string" && n.href.startsWith("/app/") ? n.href.slice(0, MAX_TEXT) : undefined, read: n.read === true }] : []))).slice(0, 40);
+    const apiKeys = unique(arr(j.apiKeys).flatMap((k) => (isObj(k) && safeId(k.id) && typeof k.name === "string" ? [{ id: k.id, name: k.name.slice(0, 60), prefix: str(k.prefix, "", 20), createdAt: time(k.createdAt) }] : [])));
+    // The next id must be above every id already in use, whatever the saved counter says.
+    const used = [...audit, ...notices].map((x) => x.id).concat([...Object.values(meetings).flatMap((m) => m.items), ...members, ...apiKeys].map((x) => Number(/^[a-z]-(\d{1,11})$/.exec(x.id)?.[1] ?? 0)));
     return {
-      v: 2, seeded: true, clockOrigin: num(j.clockOrigin, 0),
+      v: 2, seeded: true, clockOrigin: origin(j.clockOrigin),
       me: typeof j.me === "string" && members.some((m) => m.id === j.me) ? j.me : null,
       meetings, order: [...new Set([...listed, ...Object.keys(meetings)])],
       compose: { title: str(c.title, "", 120), series: str(c.series, "", 80), date: day(c.date) ? c.date : "", transcript: str(c.transcript, "", MAX_CHARS) },
-      audit: unique(arr(j.audit).flatMap((a) => (isObj(a) && Number.isInteger(a.id) && isTime(a.at) && typeof a.detail === "string"
-        ? [{ id: a.id as number, at: a.at, meeting: str(a.meeting, "", 50), type: str(a.type, "note", 30), detail: a.detail.slice(0, 600), actor: str(a.actor, "Unknown", 80) }] : []))).slice(-MAX_AUDIT),
-      notices: unique(arr(j.notices).flatMap((n) => (isObj(n) && Number.isInteger(n.id) && isTime(n.at) && typeof n.title === "string"
-        ? [{ id: n.id as number, at: n.at, title: n.title.slice(0, 120), body: str(n.body), href: optStr(n.href), read: n.read === true }] : []))).slice(0, 40),
-      members,
-      apiKeys: unique(arr(j.apiKeys).flatMap((k) => (isObj(k) && safeId(k.id) && typeof k.name === "string" ? [{ id: k.id, name: k.name.slice(0, 60), prefix: str(k.prefix, "", 20), createdAt: time(k.createdAt) }] : []))),
+      audit, notices, members, apiKeys,
       integrations: Object.fromEntries(Object.entries(isObj(j.integrations) ? j.integrations : {}).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean>,
       settings: { desk: str(s.desk, base.settings.desk, 80), signoff: str(s.signoff, base.settings.signoff, 200), includeDecisions: s.includeDecisions !== false },
       onboarding: { dismissed: o.dismissed === true, steps: Object.fromEntries(Object.entries(isObj(o.steps) ? o.steps : {}).filter(([, v]) => v === true)) as Record<string, boolean> },
-      nextId: Math.max(1, Math.floor(num(j.nextId, 1))),
+      nextId: used.reduce((n, id) => Math.max(n, id + 1), count(j.nextId) && j.nextId >= 1 ? j.nextId : 1),
     };
   } catch { return base; }
 }
