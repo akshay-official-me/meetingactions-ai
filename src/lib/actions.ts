@@ -337,6 +337,11 @@ export const readNotices = (s: State): Result => ({ s: { ...s, notices: s.notice
 /* ---------- undo ---------- */
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const keyed = (v: unknown): v is { id: unknown }[] => Array.isArray(v) && v.every((x) => isObj(x) && "id" in x);
+/** Fields that only make sense together, such as a value and the flag saying a person wrote it. */
+const ITEM_UNITS = [["text", "humanText"], ["owner", "humanOwner"], ["due", "humanDue", "dueNote"], ["done", "doneAt"]];
+const DRAFT_UNITS = [["subject", "body", "basis"]];
+const unitsOf = (v: Record<string, unknown>) => ("kind" in v && "evidence" in v ? ITEM_UNITS : v.status === "pending" || v.status === "approved" || v.status === "rejected" ? DRAFT_UNITS : []);
+
 /** Reverts only what one change altered, and only where nothing newer has altered it since. */
 function revert(before: unknown, after: unknown, current: unknown, skipped: { n: number }): unknown {
   if (same(before, after)) return current;
@@ -349,7 +354,15 @@ function revert(before: unknown, after: unknown, current: unknown, skipped: { n:
   }
   if (isObj(before) && isObj(after) && isObj(current)) {
     const out: Record<string, unknown> = {};
+    const grouped = new Set<string>();
+    for (const unit of unitsOf(current)) {
+      const pick = (o: Record<string, unknown>) => unit.map((k) => o[k] || null);
+      let from = current;
+      if (!same(pick(before), pick(after))) { if (same(pick(current), pick(after))) from = before; else skipped.n++; }
+      for (const k of unit) { grouped.add(k); if (from[k] !== undefined) out[k] = from[k]; }
+    }
     for (const k of new Set([...Object.keys(before), ...Object.keys(after), ...Object.keys(current)])) {
+      if (grouped.has(k)) continue;
       const v = revert(before[k], after[k], current[k], skipped);
       if (v !== undefined) out[k] = v;
     }
