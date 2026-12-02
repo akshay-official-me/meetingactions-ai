@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { signIn } from "./helpers";
 
 const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
@@ -18,33 +19,35 @@ async function audit(page: Page, label: string) {
   expect(small, `touch targets ${label}`).toEqual([]);
 }
 
+const PAGES = ["/", "/signin/", "/app/", "/app/meetings/", "/app/new/", "/app/meeting/?id=m-ops", "/app/meeting/?id=m-ops&tab=emails", "/app/meeting/?id=m-ops&tab=transcript", "/app/meeting/?id=m-ops&tab=history",
+  "/app/actions/", "/app/approvals/", "/app/analytics/", "/app/activity/", "/app/team/", "/app/integrations/", "/app/billing/", "/app/settings/"];
+
 for (const scheme of ["light", "dark"] as const)
   for (const width of [360, 1280]) {
-    test(`axe + 44px targets: ${scheme} ${width}px`, async ({ page, browserName }) => {
-      test.setTimeout(180_000);
+    test(`axe, 44px targets, no sideways scroll: ${scheme} ${width}px`, async ({ page, browserName }) => {
+      test.setTimeout(240_000);
       test.skip(browserName !== "chromium", "axe-core crashes the Firefox page on this host; audited in Chromium");
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
-      await page.evaluate(() => localStorage.clear());
-      await page.reload();
-      await audit(page, "empty");
-      await page.getByRole("button", { name: /30-second sample/ }).click();
-      await page.getByRole("button", { name: /Show line 11/ }).first().click();
-      await audit(page, "actions + transcript");
-      await page.getByRole("tab", { name: /Emails/ }).click();
-      await audit(page, "emails");
-      await page.getByRole("tab", { name: /Audit/ }).click();
-      await audit(page, "audit");
+      await signIn(page);
+      const wide: string[] = [];
+      for (const url of PAGES) {
+        await page.goto(url);
+        await expect(page.locator("h1")).toBeVisible();
+        await audit(page, url);
+        if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) wide.push(url);
+      }
+      await page.goto("/app/meeting/?id=m-ops");
+      await page.getByRole("button", { name: "Share" }).click();
+      await audit(page, "share dialog");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Control+k");
+      await audit(page, "palette");
+      await page.getByRole("combobox", { name: /Search pages/ }).fill("share");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Share" }).click();
+      await page.goto(await page.getByLabel("Share link").inputValue());
+      await audit(page, "shared page");
+      expect(wide).toEqual([]);
     });
   }
-
-test("no horizontal scroll at 360px", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
-  await page.getByRole("button", { name: /30-second sample/ }).click();
-  for (const tab of ["Actions", "Decisions", "Emails", "Audit"]) {
-    await page.getByRole("tab", { name: new RegExp(tab) }).click();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  }
-});

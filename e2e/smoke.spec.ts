@@ -1,10 +1,31 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { signIn, watchErrors } from "./helpers";
 
-test("home loads, theme toggles, BYOK panel shows privacy note", async ({ page }) => {
+const PAGES: [string, RegExp][] = [
+  ["/app/", /Hello/], ["/app/meetings/", /^Meetings$/], ["/app/new/", /New meeting/], ["/app/meeting/?id=m-ops", /Weekly ops sync/], ["/app/actions/", /^Actions$/],
+  ["/app/approvals/", /Approvals/], ["/app/analytics/", /Analytics/], ["/app/activity/", /Activity/], ["/app/team/", /Team/], ["/app/integrations/", /Integrations/],
+  ["/app/billing/", /Usage/], ["/app/settings/", /Settings/],
+];
+
+test("landing, sign-in and every page load without errors", async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto("/");
-  await expect(page.locator("h1")).toContainText("the line that said it");
-  await page.getByRole("button", { name: /switch to dark mode/i }).click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("radio", { name: /own AI key/i }).click();
-  await expect(page.getByText(/never saved, logged or sent anywhere except directly to the provider/i)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("line that said it");
+  await page.getByRole("link", { name: "Open the demo workspace" }).click();
+  await expect(page).toHaveURL(/signin/);
+  await signIn(page);
+  for (const [url, h] of PAGES) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(h);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("signed-out visitors are sent to sign-in, and a new profile can sign up", async ({ page }) => {
+  await page.goto("/app/team/");
+  await expect(page).toHaveURL(/signin/);
+  await page.getByLabel("Your name").fill("Sam Lee");
+  await page.getByLabel(/^Email/).fill("sam@example.com");
+  await page.getByRole("button", { name: "Sign up and start" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hello, Sam" })).toBeVisible();
 });
