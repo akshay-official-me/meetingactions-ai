@@ -1,19 +1,21 @@
 # PROGRESS: meetingactions-ai (roadmap demo #7)
 Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct from the other 8 demos.
 
-## Done
-- Rules engine, dates, evidence gate, drafts + approval hash, audit, CSV/MD/.eml safe exports, BYOK (memory only).
-- Gates green: lint, 38 unit, build, e2e 16 pass/4 skip (axe is Chromium-only), axe 0, 44px, 360+1280, light+dark.
-- Screenshots in docs/design-review/ (home, actions, evidence, emails).
-- Committed locally. Not pushed, not deployed.
+## Done (2 Dec 2026)
+- Multi-page upgrade (PRODUCT-UPGRADE Step 2): landing, demo sign-in, library, tracker, approvals, analytics, admin pages, share view.
+- Data layer in src/lib (db, actions, derive, seed, share, export); storage key meetingactions:v2.
+- Guard tests for the past defects (tests/guards.test.ts, e2e/guards.spec.ts).
+- research/COMPETITORS.md; screenshots in docs/design-review/ (1-5; qa-* are old).
 
 ## Next
-- QA design review + security pass; then push and deploy on Tech Lead's go.
-- Try live BYOK with a real key (only mocked so far).
+- Independent QA/security pass.
+- Live BYOK with a real key (only mocked so far).
 
-## Blockers
-None.
+## Decisions
+- Sign-in, roles, integrations, API keys and plans are simulated and labelled.
+- Undo can remove an approval but never restore one.
+- Share link holds the summary in the URL hash; no server.
 
 ## Gotchas
-- e2e uses port 4540. `serve` ignores `_headers`, so CSP was checked by injecting the header in Playwright.
-- Start servers with setsid nohup; never put pkill in a multi-step command.
+- e2e uses port 4540. `serve` ignores `_headers`.
+- No python3 here. CI installs chromium and firefox.
