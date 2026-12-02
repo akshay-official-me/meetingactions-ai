@@ -1,3 +1,25 @@
+# QA retest: MeetingActions, live https://meetingactions-ai.pages.dev, commit 4b0886e
+
+**Verdict: PASS.** The three open lows are fixed on live; no regression found. Checked 2 Dec 2026 (IST) by QA & Security Engineer.
+**Design review: no generic AI look: PASS** (the only visible change is the refusal message, which fits; screenshots as before)
+
+## The three lows, retested on live (my own script, Chromium + Firefox)
+1. Long paste: FIXED. 457 characters into Settings "Email sign-off" (200) and "Add from a line" > "What has to happen" (300, also at 360): refused whole with a message, earlier text unchanged, no sideways scroll. Exactly 200 characters saves and survives reload.
+2. Undo after A>B>A: FIXED. Owner Priya, Marcus, Priya, undo oldest: stays Priya with "Newer changes to the same thing were kept". Same for due date. Undoing newest first still unwinds. "Read again" afterwards keeps both. No page errors.
+3. README "Not verified": updated. Its line asking for this re-test can now be removed (trivial).
+
+## Regression and gates
+- Clean clone of 4b0886e: `npm ci --include=dev`, lint, tsc, 100/100 unit, build, `npm audit` 0 (also `--omit=dev`).
+- Repo browser + axe tests against live, Chromium + Firefox: 46 passed, 4 skipped.
+- Live JS chunks identical to the clean build (28/28). No key patterns in the last 3 commits.
+
+## Not verified
+AI with a real provider key; Safari/WebKit; screen readers; real phone; paper or saved-PDF layout. The 1,200-load landing check and damaged-data fuzz were not repeated for this small change.
+
+---
+
+# Earlier report (d674262, PASS; its three lows are fixed)
+
 # QA retest: MeetingActions, live https://meetingactions-ai.pages.dev, commit d674262
 
 **Verdict: PASS.** All six defects below are fixed on live; 3 low items remain, none blocking. Checked 2 Dec 2026 (IST) by QA & Security Engineer. Live JS chunks match a clean local build.
