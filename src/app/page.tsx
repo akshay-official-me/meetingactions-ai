@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { Icon } from "@/components/kit/icons";

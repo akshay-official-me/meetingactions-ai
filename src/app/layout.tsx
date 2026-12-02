@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Familjen_Grotesk, Figtree, Martian_Mono } from "next/font/google";
-import { AISettingsProvider } from "@/lib/ai-settings";
 import { themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
@@ -18,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body className="flex min-h-full flex-col"><AISettingsProvider>{children}</AISettingsProvider></body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }
