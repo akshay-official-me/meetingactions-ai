@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_MODELS, type LLMConfig, type Provider } from "./llm";
 import { useDb } from "./use-db";
 
@@ -28,11 +28,12 @@ export function AISettingsProvider({ children }: { children: ReactNode }) {
     setOwner(session);
     if (owner) { setMode("demo"); setProviderRaw("openai"); setApiKey(""); setModel(""); }
   }
-  const setProvider = (p: Provider) => { setProviderRaw(p); setModel(""); };
+  // A key belongs to one provider and must never be sent to another.
+  const setProvider = useCallback((p: Provider) => { if (p === provider) return; setProviderRaw(p); setModel(""); setApiKey(""); }, [provider]);
   const value = useMemo<Ctx>(() => ({
     mode, setMode, provider, setProvider, apiKey, setApiKey, model, setModel,
     config: mode === "byok" && apiKey.trim() ? { provider, apiKey: apiKey.trim(), model: model || DEFAULT_MODELS[provider] } : null,
-    }), [mode, provider, apiKey, model]);
+    }), [mode, provider, apiKey, model, setProvider]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 export function useAISettings() {
