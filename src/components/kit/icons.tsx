@@ -24,3 +24,28 @@ export const IconMail = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect 
 export const IconPlay = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M7 4.5v11l8.5-5.5z" /></svg>;
 export const IconTrash = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6" /></svg>;
 export const IconQuote = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 5.5h12M4 10h8M4 14.5h12" /></svg>;
+
+const PATHS: Record<string, string> = {
+  home: "M3.5 9L10 3.5 16.5 9v7.5h-4.5v-4h-4v4H3.5z",
+  meetings: "M4 4.5h12v11H4zM4 8h12M7 11.5h6",
+  actions: "M3.5 5.5l1.5 1.5 2.5-3M3.5 13l1.5 1.5 2.5-3M10.5 5.5h6M10.5 13.5h6",
+  approve: "M10 3l6 2.5v4.5c0 3.5-2.5 6-6 7-3.5-1-6-3.500-6-7V5.500zM7.200 10l2 2 3.600-4",
+  chart: "M4 16.5V10M10 16.5V4M16 16.500v-9",
+  log: "M10 5.500V10l3 2M10 3a7 7 0 100 14 7 7 0 000-14z",
+  team: "M7.500 9.500a3 3 0 100-6 3 3 0 000 6zM2.500 16.500c.500-3 2.500-4.500 5-4.500s4.500 1.500 5 4.500M13 4a2.800 2.800 0 010 5.400M14.500 12.200c1.700.500 2.700 2 3 4.300",
+  plug: "M7 3v4M13 3v4M5 7h10v2.500a5 5 0 01-10 0zM10 14.500V17",
+  card: "M3 5h14v10H3zM3 8.500h14M6 12h3",
+  gear: "M10 7a3 3 0 100 6 3 3 0 000-6zM10 2.500v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M15.300 4.700l-1.400 1.400M6.100 13.900l-1.400 1.400",
+  plus: "M10 4v12M4 10h12",
+  search: "M9 3.500a5.500 5.500 0 100 11 5.500 5.500 0 000-11zM13.200 13.200L17 17",
+  menu: "M3 5.500h14M3 10h14M3 14.500h14",
+  bell: "M5.500 14V9a4.500 4.500 0 019 0v5l1.500 1.500H4zM8.500 17.500h3",
+  star: "M10 3l2.100 4.400 4.900.600-3.600 3.400.900 4.800L10 13.800l-4.300 2.400.900-4.800L3 8l4.900-.600z",
+  archive: "M3.500 4.500h13v3h-13zM5 7.500v8.500h10V7.500M8 10.500h4",
+  chevron: "M8 5l5 5-5 5",
+  share: "M8 6.500H5v10h10v-3M11 3.500h5.500V9M16.500 3.500L9.500 10.500",
+  out: "M8 4H4v12h4M12 6.500L15.500 10 12 13.500M15.500 10H8",
+};
+export function Icon({ name, size = 20, filled, ...p }: SVGProps<SVGSVGElement> & { name: string; size?: number; filled?: boolean }) {
+  return <svg {...base({ width: size, height: size, ...p })} fill={filled ? "currentColor" : "none"}><path d={PATHS[name] ?? ""} /></svg>;
+}

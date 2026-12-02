@@ -56,6 +56,16 @@ export function signIn(s: State, id: string): Result {
   if (!who) return fail(s, "That person cannot sign in.");
   return { s: addAudit({ ...s, me: id }, "", "signed in", `${who.name} signed in as ${ROLE_LABEL[who.role]} (demo, no password)`) };
 }
+/** A local demo profile: no password and no server. The person becomes admin of the copy in this browser. */
+export function signUp(s: State, f: { name: string; email: string }): Result {
+  const name = f.name.trim(), email = f.email.trim();
+  if (!safeName(name) || name.length > 80) return fail(s, "Enter your name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return fail(s, "Enter a valid email address.");
+  if (s.members.some((m) => m.email.toLowerCase() === email.toLowerCase())) return fail(s, "That email already has a profile here. Pick it from the list.");
+  const id = `u-${s.nextId}`;
+  const n: State = { ...s, me: id, nextId: s.nextId + 1, members: [...s.members, { id, name, email, role: "admin", status: "active" }], onboarding: { dismissed: false, steps: {} } };
+  return { s: addAudit(n, "", "signed up", `${name} created a demo profile`) };
+}
 export const signOut = (s: State): Result => ({ s: { ...s, me: null } });
 
 /* ---------- meetings ---------- */
@@ -82,7 +92,7 @@ export function addMeeting(s: State, f: NewMeeting, items: Item[], engine: Engin
     id, title: f.title.trim().slice(0, 120) || "Untitled meeting", series: f.series.trim().slice(0, 80), date: f.date, transcript: f.transcript.slice(0, MAX_CHARS),
     isSample: f.isSample, items: r.items, engine, drafts: {}, archived: false, starred: false, createdAt: now(),
   };
-  const n: State = { ...put({ ...r.s, nextId: r.s.nextId + 1 }, m), order: [id, ...r.s.order], compose: emptyCompose(), onboarding: { ...s.onboarding, steps: { ...s.onboarding.steps, meeting: true } } };
+  const n: State = { ...put({ ...r.s, nextId: r.s.nextId + 1 }, m), order: [id, ...r.s.order], compose: s.compose.transcript === f.transcript ? emptyCompose() : s.compose, onboarding: { ...s.onboarding, steps: { ...s.onboarding.steps, meeting: true } } };
   return { s: addAudit(n, id, "meeting read", `${engine.label}: ${count(r.items)}`), id };
 }
 const count = (items: Item[]) => `${items.filter((i) => i.kind === "action").length} actions, ${items.filter((i) => i.kind === "decision").length} decisions`;

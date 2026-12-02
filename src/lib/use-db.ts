@@ -24,6 +24,9 @@ function write(next: State) {
 }
 const load = () => ensureWorkspace(parseState(read()), get(OLD_KEY));
 
+/** The saved workspace as it is right now, for checks made at the moment of a click. */
+export const latest = () => load();
+
 /** Workspace state in localStorage. Returns null until the browser has hydrated (render a skeleton). */
 export function useDb(): [State | null, (f: (s: State) => State) => void] {
   const raw = useSyncExternalStore(subscribe, () => read() ?? "", () => null);

@@ -220,3 +220,16 @@ describe("share links", () => {
   });
   it.each(["", "!!!", "e30", "x".repeat(30_000), encodeShare({ v: 1, title: "t", date: "nope", sample: true, decisions: [], actions: [] })!])("reject junk", (raw) => expect(decodeShare(raw)).toBeNull());
 });
+
+describe("demo sign-up", () => {
+  it("creates a local admin profile and refuses bad or repeated input", () => {
+    const s = seedState();
+    const r = A.signUp(s, { name: "Sam Lee", email: "sam@example.com" });
+    expect(r.error).toBeUndefined();
+    expect(r.s.members.find((m) => m.id === r.s.me)).toMatchObject({ name: "Sam Lee", role: "admin", status: "active" });
+    expect(parseState(JSON.stringify(r.s)).me).toBe(r.s.me);
+    expect(A.signUp(r.s, { name: "Sam", email: "SAM@example.com" }).error).toBeTruthy();
+    expect(A.signUp(s, { name: " ", email: "a@b.co" }).error).toBeTruthy();
+    expect(A.signUp(s, { name: "A", email: "nope" }).error).toBeTruthy();
+  });
+});

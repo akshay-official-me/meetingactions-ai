@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildEml } from "../src/lib/email";
 import { csvCell, mdEscape, toCsv, toIcs, toMarkdown } from "../src/lib/export";
 import { extractFromText } from "../src/lib/extract";
-import { SAMPLE_DATE, SAMPLE_TITLE, SAMPLE_TRANSCRIPT } from "../src/lib/sample";
+import { SAMPLE_DATE, SAMPLE_TRANSCRIPT } from "../src/lib/sample";
 import type { Item } from "../src/lib/types";
 
 describe("csv injection", () => {
