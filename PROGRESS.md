@@ -8,7 +8,7 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 - research/COMPETITORS.md; screenshots in docs/design-review/ (1-5; qa-* are old).
 
 ## Next
-- Independent QA/security pass.
+- QA 2 Dec: FAIL on 32590cc. Fix the 6 defects at the top of QA.md (2 blockers: undo flags, damaged data), then re-QA.
 - Live BYOK with a real key (only mocked so far).
 
 ## Decisions
