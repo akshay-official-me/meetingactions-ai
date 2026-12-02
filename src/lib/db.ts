@@ -53,6 +53,7 @@ const time = (v: unknown) => optTime(v) ?? new Date(SAMPLE_START).toISOString();
 /** Counter-sized whole numbers only, so adding one always gives a new value. */
 const count = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) < 1e12;
 const origin = (v: unknown) => (typeof v === "number" && v >= Date.UTC(2020, 0, 1) && v <= Date.now() ? v : 0);
+const optCount = (v: unknown) => (count(v) ? v : undefined);
 const day = (v: unknown): v is string => typeof v === "string" && isIso(v);
 /** Ids are object keys, so they are limited to a safe shape. */
 export const safeId = (v: unknown): v is string => typeof v === "string" && /^[a-z]{1,3}-[a-z0-9-]{1,40}$/i.test(v);
@@ -78,6 +79,7 @@ function item(raw: unknown): Item | null {
     ambiguities: action ? ambiguities(intact ? raw.ambiguities : null, owner, due) : [],
     rule: str(raw.rule, "saved item"), dueText: optStr(raw.dueText), dueNote: optStr(raw.dueNote),
     humanOwner: intact && raw.humanOwner === true, humanDue: intact && raw.humanDue === true,
+    textRev: optCount(raw.textRev), ownerRev: optCount(raw.ownerRev), dueRev: optCount(raw.dueRev), doneRev: optCount(raw.doneRev),
     humanText: raw.humanText === true, manual: raw.manual === true, done: raw.done === true, doneAt: optTime(raw.doneAt),
   };
 }

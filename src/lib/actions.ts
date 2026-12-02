@@ -127,11 +127,14 @@ export function deleteMeeting(s: State, id: string): Result {
 }
 
 /* ---------- items ---------- */
+const HAND = { text: "humanText", owner: "humanOwner", due: "humanDue" } as const;
+const STAMPED = [["text", "textRev"], ["owner", "ownerRev"], ["due", "dueRev"], ["done", "doneRev"]] as const;
 function change(s: State, ref: Ref, f: (it: Item) => Item, type: string, detail: (it: Item) => string): Result {
   const o = open(s, ref.m); if ("error" in o) return fail(s, o.error);
   const it = o.m.items.find((i) => i.id === ref.i);
   if (!it) return fail(s, "That item is no longer here.");
-  const next = f(it);
+  const next: Item = { ...f(it) };
+  for (const [field, rev] of STAMPED) if (next[field] !== it[field] || (field !== "done" && next[HAND[field]] !== it[HAND[field]])) next[rev] = s.nextId;
   return { s: addAudit(put(s, { ...o.m, items: o.m.items.map((i) => (i.id === it.id ? next : i)) }), ref.m, type, detail(next)) };
 }
 export function setOwner(s: State, ref: Ref, owner: string | null): Result {
@@ -342,7 +345,7 @@ export const readNotices = (s: State): Result => ({ s: { ...s, notices: s.notice
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const keyed = (v: unknown): v is { id: unknown }[] => Array.isArray(v) && v.every((x) => isObj(x) && "id" in x);
 /** Fields that only make sense together, such as a value and the flag saying a person wrote it. */
-const ITEM_UNITS = [["text", "humanText"], ["owner", "humanOwner"], ["due", "humanDue", "dueNote"], ["done", "doneAt"]];
+const ITEM_UNITS = [["text", "humanText", "textRev"], ["owner", "humanOwner", "ownerRev"], ["due", "humanDue", "dueNote", "dueRev"], ["done", "doneAt", "doneRev"]];
 const DRAFT_UNITS = [["subject", "body", "basis"]];
 const unitsOf = (v: Record<string, unknown>) => ("kind" in v && "evidence" in v ? ITEM_UNITS : v.status === "pending" || v.status === "approved" || v.status === "rejected" ? DRAFT_UNITS : []);
 

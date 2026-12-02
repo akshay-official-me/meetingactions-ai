@@ -113,6 +113,21 @@ describe("undo reverts only its own change", () => {
     expect(mine(u.s).due).toBe("2026-12-11");
     expect(u.skipped).toBeGreaterThan(0);
   });
+  it("does not undo an older change after the value went A→B→A", () => {
+    const before = signedIn();
+    const a = run(A.setOwner(before, ref(before), "Priya Nair"));
+    const r = { m: M, i: ref(before).i };
+    const b = run(A.setOwner(a, r, "Marcus Webb"));
+    const c = run(A.setOwner(b, r, "Priya Nair"));
+    const item = (s: State) => s.meetings[M].items.find((i) => i.id === r.i)!;
+    const u = A.undoChange(c, before, a);
+    expect(item(u.s)).toMatchObject({ owner: "Priya Nair", humanOwner: true });
+    expect(u.skipped).toBeGreaterThan(0);
+    // Newest first still unwinds all the way, also after a reload.
+    const three = A.undoChange(parseState(JSON.stringify(c)), b, c).s;
+    const two = A.undoChange(three, a, b).s;
+    expect(item(A.undoChange(two, before, a).s).owner).toBe(item(before).owner);
+  });
   it("brings back a deleted meeting without its approvals, and only for the same person", () => {
     const before = signedIn();
     const after = run(A.deleteMeeting(before, "m-wk47"));

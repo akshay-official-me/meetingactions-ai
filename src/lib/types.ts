@@ -24,6 +24,11 @@ export type Item = {
   manual?: boolean;
   done?: boolean;
   doneAt?: string;
+  /** Stamp of the last change a person made to each field, so undo can tell A→B→A from "untouched". */
+  textRev?: number;
+  ownerRev?: number;
+  dueRev?: number;
+  doneRev?: number;
 };
 
 export type EngineInfo = { mode: "rules" | "llm"; label: string; dropped?: number; note?: string };

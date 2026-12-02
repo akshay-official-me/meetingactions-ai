@@ -61,9 +61,9 @@ Lint clean. 99 unit tests. Build OK. 44 browser tests pass, 4 skipped (the axe a
 
 ## Not verified
 - Bring-your-own-key against a real provider (mocked in tests).
-- Safari/WebKit, screen readers, a real phone, real printed output.
-- Lighthouse on this version.
-- An independent QA re-test of the fixes for the six defects in `QA.md`.
+- Safari/WebKit, screen readers, a real phone, paper or saved-PDF layout (print is checked by browser emulation).
+- Lighthouse on signed-in pages (the landing page was measured in QA on 2 Dec 2026: performance 91-94, the other three scores 100).
+- An independent QA re-test of the three low-severity fixes made after the `d674262` pass in `QA.md`.
 - The landing-page hydration error is intermittent: re-check with `node scripts/hydration-check.mjs <url> 600 24`.
 - The rule-based reader covers common wording only.
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ResetDialog, RoleNote } from "@/components/app/parts";
 import { useAct, useWorkspace } from "@/components/app/workspace";
+import { LongText } from "@/components/app/long-text";
 import { AIModePanel } from "@/components/kit/ai-mode-panel";
 import { ThemeToggle } from "@/components/kit/theme-toggle";
 import { Button, Card, Field, fieldCls, PageHeader } from "@/components/kit/ui";
@@ -28,7 +29,7 @@ export default function SettingsPage() {
           <h2 className="text-xl">Workspace</h2>
           <form noValidate className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); act((x) => saveSettings(x, form), "Settings saved", true); }}>
             <Field label="Workspace name"><input disabled={!admin} value={form.desk} maxLength={80} onChange={(e) => setForm({ ...form, desk: e.target.value })} onBlur={() => save(form)} className={fieldCls} /></Field>
-            <Field label="Email sign-off" hint="Changing this changes every generated draft, so existing approvals are withdrawn."><textarea disabled={!admin} rows={3} maxLength={200} value={form.signoff} onChange={(e) => setForm({ ...form, signoff: e.target.value })} onBlur={() => save(form)} className={fieldCls} /></Field>
+            <Field label="Email sign-off" hint="Changing this changes every generated draft, so existing approvals are withdrawn."><LongText printId="print-signoff" disabled={!admin} rows={3} limit={200} value={form.signoff} onValue={(signoff) => setForm((x) => ({ ...x, signoff }))} onBlur={() => save(form)} className={fieldCls} /></Field>
             <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" disabled={!admin} checked={form.includeDecisions} onChange={(e) => { const next = { ...form, includeDecisions: e.target.checked }; setForm(next); save(next); }} />Include decisions in follow-up emails</label>
             <Button type="submit" disabled={!admin}>Save settings</Button>
           </form>

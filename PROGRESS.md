@@ -8,7 +8,7 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 - research/COMPETITORS.md; screenshots in docs/design-review/ (1-5; qa-* are old).
 
 ## Next
-- QA 2 Dec: PASS on d674262 (QA.md); 3 lows open (short-field paste cut, undo A-B-A edge, README "Not verified").
+- QA 2 Dec: PASS on d674262 (QA.md). Its 3 lows are fixed (short-field paste refusal, per-field change stamp for undo, README); not yet re-tested by QA.
 - Live BYOK with a real key (only mocked so far).
 
 ## Decisions

@@ -10,6 +10,22 @@ const approve = async (page: Page) => {
 };
 const waiting = (page: Page) => expect(card(page, "Marcus Webb").getByText("Waiting for approval")).toBeVisible();
 
+test("short fields refuse an over-long paste instead of cutting it", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/app/settings/");
+  const signoff = page.getByRole("textbox", { name: /Email sign-off/ });
+  const before = await signoff.inputValue();
+  await signoff.fill("x".repeat(457));
+  await expect(page.getByRole("alert").filter({ hasText: "the limit is 200" })).toBeVisible();
+  await expect(signoff).toHaveValue(before);
+  await page.goto("/app/meeting/?id=m-ops&tab=actions");
+  await page.getByRole("button", { name: /Add from a/ }).click();
+  const what = page.getByRole("dialog").getByRole("textbox", { name: /What has to happen/ });
+  await what.fill("y".repeat(457));
+  await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "the limit is 300" })).toBeVisible();
+  await expect(what).toHaveValue("");
+});
+
 test("hand-written text survives reload, fact changes and replacing needs a yes", async ({ page }) => {
   await signIn(page);
   await page.goto(emails);

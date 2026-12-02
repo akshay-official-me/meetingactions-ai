@@ -144,7 +144,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
           <Field label="Type"><select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Item["kind"] })} className={fieldCls}><option value="action">Action</option><option value="decision">Decision</option></select></Field>
           <Field label="Evidence line"><select value={draft.line} onChange={(e) => setDraft({ ...draft, line: Number(e.target.value) })} className={fieldCls}>{parsed.lines.map((l) => <option key={l.n} value={l.n}>{`${l.n}. ${l.speaker ? `${l.speaker}: ` : ""}${l.text}`.slice(0, 90)}</option>)}</select></Field>
           <Note>&ldquo;{parsed.lines[draft.line - 1]?.text}&rdquo;</Note>
-          <Field label={draft.kind === "action" ? "What has to happen" : "What was decided"}><textarea rows={2} maxLength={300} value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} className={fieldCls} /></Field>
+          <Field label={draft.kind === "action" ? "What has to happen" : "What was decided"}><LongText printId="print-add" rows={2} limit={300} value={draft.text} onValue={(text) => setDraft((d) => ({ ...d, text }))} className={fieldCls} /></Field>
           {draft.kind === "action" && <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Owner"><select value={draft.owner} onChange={(e) => setDraft({ ...draft, owner: e.target.value })} className={fieldCls}><option value="">Not assigned</option>{people.map((p) => <option key={p}>{p}</option>)}</select></Field>
             <label className="block"><span className="kicker mb-1 block">Due</span><DateInput id="add-due" value={draft.due} onCommit={(v) => setDraft((d) => ({ ...d, due: v }))} className={fieldCls} /></label>
