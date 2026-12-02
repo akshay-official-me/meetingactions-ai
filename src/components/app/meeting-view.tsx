@@ -117,7 +117,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
       {tab === "emails" && (
         <div className="max-w-3xl">
           <NothingSent />
-          {actions.some((a) => !a.owner) && <Note tone="amber" className="mt-3">{actions.filter((a) => !a.owner).length} action(s) have no owner, so no email covers them yet.</Note>}
+          {actions.some((a) => !a.owner) && <Note tone="amber" className="mt-3">Actions without an owner: {actions.filter((a) => !a.owner).length}. No email covers them yet.</Note>}
           {drafts.length === 0 ? <div className="mt-4"><Empty title="No drafts yet" body="A draft appears for each person once an action has an owner." /></div> : <ul className="mt-4 space-y-4">{drafts.map((d) => <DraftCard key={d.owner} m={m} d={d} />)}</ul>}
         </div>
       )}
