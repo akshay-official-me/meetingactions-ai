@@ -57,13 +57,14 @@ npm run e2e        # Chromium and Firefox
 ```
 
 ## Quality gates (2 Dec 2026)
-Lint clean. 73 unit tests. Build OK. 30 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`qa-*` files show the earlier version).
+Lint clean. 99 unit tests. Build OK. 44 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`qa-*` files show the earlier version).
 
 ## Not verified
 - Bring-your-own-key against a real provider (mocked in tests).
 - Safari/WebKit, screen readers, a real phone, real printed output.
 - Lighthouse on this version.
-- An independent QA and security pass on this version.
+- An independent QA re-test of the fixes for the six defects in `QA.md`.
+- The landing-page hydration error is intermittent: re-check with `node scripts/hydration-check.mjs <url> 600 24`.
 - The rule-based reader covers common wording only.
 
 Built by Akshay Kumar, available for freelance work.

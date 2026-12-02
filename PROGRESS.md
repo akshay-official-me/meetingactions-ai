@@ -13,7 +13,8 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 
 ## Decisions
 - Sign-in, roles, integrations, API keys and plans are simulated and labelled.
-- Undo can remove an approval but never restore one.
+- Undo can remove an approval but never restore one; value and hand-written flag undo as one unit.
+- Over-long text is refused whole, never cut. AI key provider is mounted under /app only.
 - Share link holds the summary in the URL hash; no server.
 
 ## Gotchas
