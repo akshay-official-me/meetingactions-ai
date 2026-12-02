@@ -30,7 +30,7 @@ export const latest = () => load();
 /** Workspace state in localStorage. Returns null until the browser has hydrated (render a skeleton). */
 export function useDb(): [State | null, (f: (s: State) => State) => void] {
   const raw = useSyncExternalStore(subscribe, () => read() ?? "", () => null);
-  const state = useMemo(() => (raw === null ? null : parseState(raw || null)), [raw]);
+  const state = useMemo(() => (raw === null ? null : ensureWorkspace(parseState(raw || null), get(OLD_KEY))), [raw]);
   const update = useCallback((f: (s: State) => State) => write(voidStale(f(load()))), []);
   return [state, update];
 }

@@ -57,7 +57,7 @@ function Crumbs({ s }: { s: State }) {
       {crumbs.map((c, i) => (
         <li key={c.href} className={cn("flex min-w-0 items-center gap-1.5", i === 0 && "shrink-0")}>
           {i > 0 && <Icon name="chevron" size={12} className="shrink-0" />}
-          {i === crumbs.length - 1 ? <span aria-current="page" className="truncate font-semibold text-foreground">{c.label}</span> : <Link href={c.href} className="truncate hover:text-foreground hover:underline">{c.label}</Link>}
+          {i === crumbs.length - 1 ? <span aria-current="page" className="truncate font-semibold text-foreground">{c.label}</span> : <Link href={c.href} className="flex min-h-11 min-w-11 items-center hover:text-foreground hover:underline"><span className="truncate">{c.label}</span></Link>}
         </li>
       ))}
     </ol>

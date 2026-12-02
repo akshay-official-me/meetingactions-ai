@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/cn";
-import { useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { IconClose } from "./icons";
 
 export function Button({ variant = "primary", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "outline" | "marker" | "danger" }) {
@@ -38,8 +38,9 @@ export function Chip({ tone = "plain", className, ...p }: HTMLAttributes<HTMLSpa
 export const fieldCls = "min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground hover:border-foreground/40";
 export const linkCls = "inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-marker decoration-2 underline-offset-4";
 
-export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
-  return <label className={cn("block min-w-0", className)}><span className="kicker mb-1 block">{label}</span>{children}{hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}</label>;
+export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactElement<{ id?: string; "aria-describedby"?: string }>; className?: string }) {
+  const id = useId();
+  return <div className={cn("min-w-0", className)}><label htmlFor={id} className="kicker mb-1 block">{label}</label>{cloneElement(children, { id, "aria-describedby": hint ? `${id}-h` : undefined })}{hint && <p id={`${id}-h`} className="mt-1 text-xs text-muted-foreground">{hint}</p>}</div>;
 }
 export function Card({ className, bar, style, ...p }: HTMLAttributes<HTMLDivElement> & { bar?: string }) {
   return <div {...p} style={{ ...style, ...(bar ? { ["--bar" as string]: bar } : {}) }} className={cn("ticket min-w-0 p-4 pl-5", className)} />;

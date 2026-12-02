@@ -45,7 +45,7 @@ export function Stat({ label, value, sub, href }: { label: string; value: string
       <p className="kicker">{label}</p>
       <p className="mt-1 font-display text-3xl font-bold">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
-      {href && <Link href={href} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline decoration-marker decoration-2 underline-offset-4">View<span className="sr-only"> {label}</span></Link>}
+      {href && <Link href={href} className="mt-1 inline-flex min-h-11 min-w-11 items-center text-sm font-semibold underline decoration-marker decoration-2 underline-offset-4">View<span className="sr-only"> {label}</span></Link>}
     </div>
   );
 }
