@@ -97,6 +97,32 @@ export async function* streamChat(cfg: LLMConfig, msgs: Msg[], signal?: AbortSig
   }
 }
 
+/** Streams a reply, reporting the text received so far. Providers or proxies that answer with plain JSON are read in one piece. */
+export async function streamText(cfg: LLMConfig, msgs: Msg[], signal?: AbortSignal, onText?: (soFar: string) => void): Promise<string> {
+  const r = buildRequest(cfg, msgs, true);
+  const res = await fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.body), signal });
+  await ensureOk(res);
+  if (!res.body || !(res.headers.get("content-type") ?? "").includes("text/event-stream")) {
+    const t = extractText(cfg.provider, await res.json());
+    onText?.(t);
+    return t;
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", out = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    buf += done ? "\n\n" : dec.decode(value, { stream: true });
+    const { events, rest } = parseSSE(buf);
+    buf = rest;
+    for (const e of events) {
+      try { out += extractText(cfg.provider, JSON.parse(e)); } catch { /* not a text event */ }
+    }
+    onText?.(out);
+    if (done) return out;
+  }
+}
+
 export async function completeChat(cfg: LLMConfig, msgs: Msg[], signal?: AbortSignal): Promise<string> {
   const r = buildRequest(cfg, msgs, false);
   const res = await fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.body), signal });

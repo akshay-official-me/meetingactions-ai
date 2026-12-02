@@ -1,0 +1,38 @@
+"use client";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { KEY, OLD_KEY, parseState, type State } from "./db";
+import { ensureWorkspace } from "./seed";
+import { voidStale } from "./actions";
+
+const listeners = new Set<() => void>();
+const subscribe = (cb: () => void) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
+let memory: string | null = null; // fallback when storage is blocked or full
+const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const read = () => memory ?? get(KEY);
+
+function write(next: State) {
+  const text = JSON.stringify(next);
+  try {
+    // Unreadable saved data is set aside, not destroyed, before anything is written over it.
+    const prev = localStorage.getItem(KEY);
+    if (prev && !parseState(prev).seeded) localStorage.setItem(`${KEY}:damaged`, prev);
+    localStorage.setItem(KEY, text);
+    memory = null;
+    if (next.seeded) localStorage.removeItem(OLD_KEY); // carried over above, and only removed once saved
+  } catch { memory = text; }
+  listeners.forEach((l) => l());
+}
+const load = () => ensureWorkspace(parseState(read()), get(OLD_KEY));
+
+/** Workspace state in localStorage. Returns null until the browser has hydrated (render a skeleton). */
+export function useDb(): [State | null, (f: (s: State) => State) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read() ?? "", () => null);
+  const state = useMemo(() => (raw === null ? null : parseState(raw || null)), [raw]);
+  const update = useCallback((f: (s: State) => State) => write(voidStale(f(load()))), []);
+  return [state, update];
+}
+export const resetWorkspace = () => {
+  try { for (const k of [KEY, `${KEY}:damaged`, OLD_KEY]) localStorage.removeItem(k); } catch { /* ignore */ }
+  memory = null;
+  listeners.forEach((l) => l());
+};

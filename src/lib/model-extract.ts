@@ -1,6 +1,6 @@
 import { resolveDue } from "./dates";
 import { verifyItems } from "./extract";
-import { completeChat, extractJSON, type LLMConfig, type Msg } from "./llm";
+import { extractJSON, streamText, type LLMConfig, type Msg } from "./llm";
 import { aliasMap, normalise, type Parsed } from "./transcript";
 import type { Amb, Item } from "./types";
 
@@ -56,7 +56,7 @@ export function itemsFromModelJson(json: Raw, parsed: Parsed, meetingIso: string
   return { items: kept.map((it, i) => ({ ...it, id: `i${i + 1}` })), dropped: dropped + (list.length - built.length) };
 }
 
-export async function extractWithModel(cfg: LLMConfig, parsed: Parsed, meetingIso: string, signal?: AbortSignal) {
-  const reply = await completeChat(cfg, buildPrompt(parsed, meetingIso), signal);
+export async function extractWithModel(cfg: LLMConfig, parsed: Parsed, meetingIso: string, signal?: AbortSignal, onText?: (soFar: string) => void) {
+  const reply = await streamText(cfg, buildPrompt(parsed, meetingIso), signal, onText);
   return itemsFromModelJson(extractJSON<Raw>(reply), parsed, meetingIso);
 }

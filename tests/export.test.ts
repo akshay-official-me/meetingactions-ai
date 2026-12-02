@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDrafts, buildEml, hashText } from "../src/lib/email";
-import { csvCell, mdEscape, toCsv, toMarkdown } from "../src/lib/export";
+import { buildEml } from "../src/lib/email";
+import { csvCell, mdEscape, toCsv, toIcs, toMarkdown } from "../src/lib/export";
 import { extractFromText } from "../src/lib/extract";
 import { SAMPLE_DATE, SAMPLE_TITLE, SAMPLE_TRANSCRIPT } from "../src/lib/sample";
 import type { Item } from "../src/lib/types";
@@ -42,30 +42,21 @@ describe("markdown injection", () => {
     expect(md).toContain("## Actions");
   });
 });
-describe("email drafts and approval gate", () => {
-  const { items } = extractFromText(SAMPLE_TRANSCRIPT, SAMPLE_DATE);
-  it("makes one draft per owner and none for unowned actions", () => {
-    const d = buildDrafts(items, {}, SAMPLE_TITLE, SAMPLE_DATE, true);
-    expect(d.map((x) => x.owner).sort()).toEqual(["Dev Raman", "Hannah Lindqvist", "Ines Duarte", "Marcus Webb", "Tom Okafor"]);
-    expect(d.every((x) => x.status === "pending")).toBe(true);
-    expect(d.find((x) => x.owner === "Tom Okafor")!.blockers).toHaveLength(1);
-    expect(d.find((x) => x.owner === "Marcus Webb")!.body).toContain("transcript line 4");
-  });
-  it("voids an approval when the text or an item changes", () => {
-    const [first] = buildDrafts(items, {}, SAMPLE_TITLE, SAMPLE_DATE, true);
-    const approved = { [first.owner]: { status: "approved" as const, approvedHash: first.hash } };
-    expect(buildDrafts(items, approved, SAMPLE_TITLE, SAMPLE_DATE, true)[0].status).toBe("approved");
-    const edited = { [first.owner]: { ...approved[first.owner], body: first.body + " extra" } };
-    expect(buildDrafts(items, edited, SAMPLE_TITLE, SAMPLE_DATE, true)[0].status).toBe("pending");
-    const moved = items.map((i) => (i.owner === first.owner ? { ...i, due: "2026-12-30" } : i));
-    expect(buildDrafts(moved, approved, SAMPLE_TITLE, SAMPLE_DATE, true)[0].status).toBe("pending");
-  });
-  it("hash differs for different text", () => { expect(hashText("a")).not.toBe(hashText("b")); });
-  it("eml cannot be header-injected and is marked unsent", () => {
+describe("unsent email files", () => {
+  it("cannot be header-injected and are marked unsent", () => {
     const eml = buildEml({ to: "a@b.test\r\nBcc: x@y.test", subject: "Hi\r\nBcc: z@y.test", body: "Line1\nLine2" });
     const head = eml.split("\r\n\r\n")[0];
     expect(head.split("\r\n").filter((l) => /^bcc:/i.test(l))).toHaveLength(0);
     expect(head).toContain("X-Unsent: 1");
     expect(head).toContain("Subject: Hi Bcc: z@y.test");
+  });
+});
+describe("calendar export", () => {
+  it("keeps hostile text inside its own field and folds long lines", () => {
+    const ics = toIcs([{ id: "i-1", text: "x\r\nATTENDEE:mailto:a@b.test; " + "long ".repeat(40), owner: "A, B", due: "2026-12-31", meeting: "m" }], "2026-12-02T09:00:00.000Z");
+    expect(ics.split("\r\n").filter((l) => l.startsWith("ATTENDEE"))).toHaveLength(0);
+    expect(ics).toContain("DTEND;VALUE=DATE:20270101");
+    expect(ics).toContain("DTSTAMP:20261202T090000Z");
+    expect(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
   });
 });

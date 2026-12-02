@@ -18,21 +18,44 @@ export type Item = {
   /** Set when a person chose the value, which closes the matching ambiguity. */
   humanOwner?: boolean;
   humanDue?: boolean;
+  /** Set when a person rewrote the task wording. */
+  humanText?: boolean;
+  /** Added by a person from a transcript line. */
+  manual?: boolean;
+  done?: boolean;
+  doneAt?: string;
 };
 
 export type EngineInfo = { mode: "rules" | "llm"; label: string; dropped?: number; note?: string };
-export type AuditEvent = { at: string; type: string; detail: string };
-export type DraftState = { status: "pending" | "approved" | "rejected"; subject?: string; body?: string; approvedHash?: string };
 
-export type Workspace = {
+export type DraftState = {
+  status: "pending" | "approved" | "rejected";
+  /** Hand-written text. Never removed without the person agreeing. */
+  subject?: string;
+  body?: string;
+  /** Fingerprint of the meeting facts the hand-written text was written (or last confirmed) against. */
+  basis?: string;
+  /** Fingerprint of exactly what was approved. */
+  approvedPrint?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+};
+
+export type Meeting = {
+  id: string;
   title: string;
-  meetingDate: string;
+  series: string;
+  date: string;
   transcript: string;
+  /** Unsaved transcript edits, kept until they are re-read or discarded. */
+  transcriptEdit?: string;
   isSample: boolean;
-  items: Item[] | null;
+  items: Item[];
+  engine: EngineInfo;
   drafts: Record<string, DraftState>;
-  audit: AuditEvent[];
-  engine: EngineInfo | null;
+  archived: boolean;
+  starred: boolean;
+  createdAt: string;
 };
 
 /** An ambiguity is open until a person has set that field. */

@@ -53,3 +53,21 @@ export function toMarkdown(items: Item[], title: string, meetingDate: string): s
   }
   return out.join("\n") + "\n";
 }
+
+const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/\r\n?|\n|\u2028|\u2029/g, "\\n").replace(/[;,]/g, "\\$&").replace(/[\u0000-\u001f\u007f]/g, " ");
+/** Folds long calendar lines at 75 bytes without splitting a character. */
+function fold(line: string): string {
+  const enc = new TextEncoder();
+  let out = "", len = 0;
+  for (const ch of line) { const n = enc.encode(ch).length; if (len + n > 75) { out += "\r\n "; len = 1; } out += ch; len += n; }
+  return out;
+}
+/** Calendar file with one all-day entry per open action that has a date. Importing it is the person's own step. */
+export function toIcs(rows: { id: string; text: string; owner: string | null; due: string; meeting: string }[], stamp: string): string {
+  const day = (iso: string, add = 0) => new Date(Date.parse(`${iso}T00:00:00Z`) + add * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
+  const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MeetingActions demo//EN"];
+  for (const r of rows) out.push("BEGIN:VEVENT", `UID:${r.id}@meetingactions.invalid`, `DTSTAMP:${stamp.replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${day(r.due)}`, `DTEND;VALUE=DATE:${day(r.due, 1)}`,
+    `SUMMARY:${icsText(`${r.owner ?? "No owner"}: ${r.text}`)}`, `DESCRIPTION:${icsText(`From ${r.meeting}`)}`, "END:VEVENT");
+  out.push("END:VCALENDAR");
+  return out.map(fold).join("\r\n") + "\r\n";
+}
