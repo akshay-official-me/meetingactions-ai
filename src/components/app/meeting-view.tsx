@@ -66,7 +66,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
 
   return (
     <>
-      <header className="mb-4">
+      <div className="mb-4">
         <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{formatDate(m.date)}{m.series ? ` · ${m.series}` : ""} · {actions.length} actions, {decisions.length} decisions</span>
           {m.isSample && <SampleChip />}
@@ -80,7 +80,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
           {allowed(s, "admin") && <Button variant="ghost" className={quiet} onClick={() => setDialog("delete")}>Delete</Button>}
           <span className="px-3 font-mono text-[10px] text-muted-foreground">Read by: {m.engine.label}{m.engine.dropped ? `, ${m.engine.dropped} unverifiable item(s) dropped` : ""}</span>
         </div>
-      </header>
+      </div>
       {m.archived && <Note tone="amber" className="mb-3">This meeting is archived and read-only. Restore it to change anything; approvals then need a fresh check.</Note>}
       <RoleNote need="edit" />
       <nav aria-label="Meeting sections" className="no-print rail-x mb-5 flex gap-1 overflow-x-auto border-b border-border sm:gap-4">

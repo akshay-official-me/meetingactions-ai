@@ -52,7 +52,7 @@ export default function Actions() {
   const filter = `${fieldCls} !rounded-full !bg-card`;
 
   const row = (r: Row) => (
-    <li key={r.key} className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 px-2 py-2.5 sm:px-3 md:grid-cols-[auto_minmax(0,1fr)_10.5rem_9.5rem_auto] md:items-center md:gap-x-4", sel.includes(r.key) && "bg-marker/10")}>
+    <li key={r.key} className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 px-2 py-2.5 sm:px-3 md:grid-cols-[auto_minmax(0,1fr)_10.5rem_12rem_auto] md:items-center md:gap-x-4", sel.includes(r.key) && "bg-marker/10")}>
       {canEdit ? <label className="flex h-11 w-9 items-center justify-center"><input type="checkbox" className="h-5 w-5 accent-[var(--foreground)]" checked={sel.includes(r.key)} onChange={(e) => setSel(e.target.checked ? [...sel, r.key] : sel.filter((x) => x !== r.key))} /><span className="sr-only">Select {r.it.text}</span></label> : <span />}
       <div className="min-w-0">
         <Link href={meetingHref(r.m.id, "actions", r.it.id)} className={cn(linkCls, "break-words font-display text-[1.02rem] leading-snug", r.it.done && "text-muted-foreground line-through")}>{r.it.text}</Link>

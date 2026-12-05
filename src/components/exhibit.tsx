@@ -22,7 +22,7 @@ function Slip({ it, active, onSelect, onOwner }: { it: Item; active: number | nu
   const e = it.evidence[0];
   return (
     <div className={cn("ticket p-4", active !== null && "!border-foreground/60 ring-4 ring-marker/20")} style={{ ["--bar" as string]: open.length ? "var(--amber)" : "var(--marker)" }}>
-      <h3 className="text-[1.05rem] leading-snug">{it.text}</h3>
+      <p className="font-display text-[1.075rem] font-semibold leading-snug tracking-tight">{it.text}</p>
       <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <Avatar name={it.owner} size={26} /><span className={cn("font-medium", !it.owner && "text-amber")}>{it.owner ?? "Nobody named"}</span>
         <span className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", it.due ? "border-border" : "border-dashed border-amber text-amber")}>{it.due ? shortDate(it.due) : "No date"}</span>

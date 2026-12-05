@@ -17,7 +17,7 @@ import { Avatar, DraftChip, meetingHref } from "./parts";
 import { useAct, useWorkspace } from "./workspace";
 
 export const NothingSent = () => (
-  <p className="flex gap-2.5 text-[13px] leading-snug text-muted-foreground"><IconLock className="mt-px shrink-0" width={16} height={16} /><span><b className="text-foreground">Nothing is sent from here.</b> Copy and .eml unlock only after a manager or the admin approves a draft. If the text or the actions behind it change, the approval is withdrawn.</span></p>
+  <p className="flex gap-2.5 text-[13px] leading-snug text-muted-foreground"><IconLock className="mt-px shrink-0" width={16} height={16} /><span><b className="text-foreground">Nothing is sent from here.</b> Copy and .eml unlock only after a manager or the admin approves a draft.<span className="hidden sm:inline"> If the text or the actions behind it change, the approval is withdrawn.</span></span></p>
 );
 
 const line = "w-full border-0 border-b border-border bg-transparent px-0 text-foreground hover:border-foreground/50 print:hidden";
@@ -53,14 +53,14 @@ export function DraftCard({ m, d, showMeeting, hidden }: { m: Meeting; d: Draft;
     <li className={cn("min-w-0", hidden && "print-show hidden", "print:mb-6")}>
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_16rem]">
         <article className="ticket rise relative min-w-0 !bg-paper" style={{ ["--bar" as string]: d.status === "approved" ? "var(--ok)" : d.status === "rejected" ? "var(--muted-foreground)" : "var(--amber)" }}>
-          <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3.5 sm:px-7">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3.5 sm:px-7">
             <Avatar name={d.owner} size={36} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <h2 className="break-words text-xl leading-tight">{d.owner}</h2>
               <p className="break-all text-xs text-muted-foreground">To: {d.to || "no address in a pasted transcript, add it in your mail app"}</p>
             </div>
             <DraftChip d={d} />
-          </header>
+          </div>
           <div className="px-4 pb-4 sm:px-7">
             {showMeeting && <Link href={meetingHref(m.id, "emails")} className={`${linkCls} text-xs`}>{m.title}, {formatDate(m.date)}</Link>}
             {blocked && (
@@ -81,7 +81,7 @@ export function DraftCard({ m, d, showMeeting, hidden }: { m: Meeting; d: Draft;
             <LongText id={`b-${id}`} printId="print-body" readOnly={!canEdit} value={d.body} limit={MAX_BODY} onValue={(body) => edit({ body })} rows={rows} aria-describedby={`c-${id}`} className="letter-body mt-1 block w-full resize-y rounded-lg border border-transparent bg-transparent px-2 py-1 -mx-2 !w-[calc(100%+1rem)] hover:border-border focus:border-border" />
             <p id={`c-${id}`} className="no-print mt-1 text-right font-mono text-[10px] text-muted-foreground">{d.body.length.toLocaleString("en-GB")} of {MAX_BODY.toLocaleString("en-GB")} characters{d.body.length > MAX_BODY ? ". Longer than the limit as generated: you can trim it, not add to it." : ""}{d.edited ? " · edited by hand" : ""}</p>
           </div>
-          <footer className="no-print sticky bottom-16 z-10 rounded-b-[0.875rem] border-t border-border bg-paper px-4 py-3 sm:px-7 lg:bottom-0">
+          <footer className="no-print sticky bottom-14 z-10 rounded-b-[0.875rem] border-t border-border bg-paper px-4 py-3 sm:px-7 lg:bottom-0">
             <div className="flex flex-wrap items-center gap-2">
               {d.status !== "approved" ? (
                 <Button disabled={blocked || !canDecide} onClick={() => act((x) => decideDraft(x, m.id, d.owner, "approved", d.print), `Draft for ${d.owner} approved`)}><IconCheck />Approve this draft</Button>

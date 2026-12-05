@@ -28,16 +28,14 @@ const INDEX = [
 export default function Landing() {
   return (
     <SiteShell name="MeetingActions AI" tagline="Transcript in, accountable actions out" repo="https://github.com/akshay-official-me/meetingactions-ai">
-      <section aria-labelledby="hero-h" className="pt-2 sm:pt-8">
-        <h1 id="hero-h" className="rise max-w-[16ch] text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem]">
+      <section aria-labelledby="hero-h" className="grid items-end gap-x-12 gap-y-6 border-b border-border pb-8 sm:pt-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <h1 id="hero-h" className="rise max-w-[15ch] text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-[4.9rem]">
           Every action item, tied to <span className="mk">the line that said it.</span>
         </h1>
-        <div className="rise mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8" style={{ animationDelay: "90ms" }}>
+        <div className="rise lg:pb-1" style={{ animationDelay: "90ms" }}>
           <p className="max-w-xl font-record text-lg leading-snug sm:text-xl">Paste a meeting transcript and read it back as a marked-up record: who owes what, by when, and the exact sentence behind each. What the room left vague is <em>asked</em>, never guessed.</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/signin/" className={cn(btnPrimary, "!min-h-14 !px-7 !text-base")}>Open the demo workspace<Icon name="chevron" size={14} /></Link>
-            <p className="w-full text-xs text-muted-foreground">No card or AI key needed. Your text stays in this browser.</p>
-          </div>
+          <Link href="/signin/" className={cn(btnPrimary, "mt-5 !min-h-14 !px-7 !text-base")}>Open the demo workspace<Icon name="chevron" size={14} /></Link>
+          <p className="mt-2 text-xs text-muted-foreground">No card or AI key needed. Your text stays in this browser.</p>
         </div>
       </section>
       <section aria-label="Try the reader" className="rise pt-8" style={{ animationDelay: "180ms" }}><Exhibit /></section>

@@ -79,8 +79,8 @@ export default function Desk() {
   return (
     <>
       <div className="mb-3 flex items-center gap-3">
-        <div role="group" aria-label="Recent meetings" className="rail-x -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1">
-          {meetings.slice(0, 6).map((x) => (
+        <div role="group" aria-label="Recent meetings" className="rail-x -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1 max-lg:[mask-image:linear-gradient(90deg,#000_86%,transparent)]">
+          {meetings.slice(0, 4).map((x) => (
             <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => setPicked(x.id)} className={cn("flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs", x.id === m.id ? "border-foreground bg-foreground font-semibold text-background" : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground")}>
               <span className="whitespace-nowrap">{shortDate(x.date)}</span><span className="max-w-32 truncate">{x.series || x.title}</span>
               {openCalls(x) > 0 && <span className="flex items-center gap-1 font-mono text-[10px]"><i aria-hidden className="h-2 w-2 rounded-full bg-amber" />{openCalls(x)}<span className="sr-only"> calls waiting</span></span>}
@@ -89,13 +89,13 @@ export default function Desk() {
         </div>
         <Setup />
       </div>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div className="min-w-0 flex-1 basis-96">
           <p className="kicker flex flex-wrap items-center gap-3"><span>{m.id === meetings[0].id ? "Latest on your desk" : "On your desk"} · {formatDate(m.date)} · {actions.length} action{actions.length === 1 ? "" : "s"}</span>{m.isSample && <SampleChip />}</p>
           <h1 className="mt-1.5 max-w-3xl break-words text-3xl sm:text-[2.75rem] sm:leading-[1.02]">{m.title}</h1>
         </div>
         <Link href={meetingHref(m.id)} className={btnOutline}>Open the meeting<Icon name="chevron" size={14} /></Link>
-      </header>
+      </div>
       {todo.length > 0 ? (
         <p className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1.5 text-sm">
           <span className="mr-2 text-muted-foreground">Across all meetings</span>

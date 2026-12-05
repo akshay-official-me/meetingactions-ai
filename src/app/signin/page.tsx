@@ -26,7 +26,7 @@ export default function SignIn() {
           <h1 className="text-4xl sm:text-6xl sm:leading-[0.98]">Take a seat at the <span className="mk">demo desk</span></h1>
           <p className="mt-5 max-w-md text-muted-foreground">This is a demo with no accounts server and no passwords. Everything, including a profile you create, stays in this browser. The sample company, Calder &amp; Finch, is fictional.</p>
           <figure aria-hidden className="sheet mt-8 hidden max-w-md py-2 lg:block">
-            {[["7", "Priya Nair", "Marcus, can you chase the agency?", true], ["8", "Marcus Webb", "Yes, I'll get the request to Tom by Thursday.", true], ["9", "Aisha Bello", "Someone should look at the dock rota.", false]].map(([n, who, text, on]) => <div key={n as string} className={`ln ${on ? "ln-ev" : ""}`}><span className="ln-no">{n}</span><div><b className="text-xs">{who}</b><p className="ln-text"><span>{text}</span></p></div></div>)}
+            {[["11", "Priya Nair", "Tom, can you check the penalty clause wording with legal?", true], ["12", "Tom Okafor", "Yes, I can do that, but legal won't reply before next week.", true], ["16", "Priya Nair", "We've agreed the holiday-hours notice goes out as a plain email, not the newsletter template.", false]].map(([n, who, text, on]) => <div key={n as string} className={`ln ${on ? "ln-ev" : ""}`}><span className="ln-no">{n}</span><div><b className="text-xs">{who}</b><p className="ln-text"><span>{text}</span></p></div></div>)}
             <figcaption className="px-5 pb-1 pt-2 text-[11px] text-muted-foreground">Sample lines from a fictional meeting</figcaption>
           </figure>
         </div>

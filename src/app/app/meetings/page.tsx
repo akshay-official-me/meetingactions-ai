@@ -35,10 +35,10 @@ export default function Meetings() {
       <PageHeader title="Meetings" sub="Every transcript that has been read, searchable by anything that was said." actions={<><Button variant="outline" onClick={exportCsv} disabled={!list.length}>Export CSV</Button>{canEdit && <Link href="/app/new/" className={btnPrimary}>Add a meeting</Link>}</>} />
       <RoleNote need="edit" />
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:gap-3">
-        <Field label="Search" className="col-span-2 lg:col-span-1"><input data-search type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Words, people, tasks" className={fieldCls} /></Field>
-        <Field label="Show"><select value={f.show} onChange={(e) => { set({ show: e.target.value as MeetingFilter["show"] }); setSel([]); }} className={fieldCls}><option value="active">Current</option><option value="starred">Starred</option><option value="archived">Archived</option></select></Field>
-        <Field label="Series"><select value={f.series} onChange={(e) => set({ series: e.target.value })} className={fieldCls}><option value="">All series</option>{seriesList(s).map((x) => <option key={x}>{x}</option>)}</select></Field>
-        <Field label="Sort"><select value={f.sort} onChange={(e) => set({ sort: e.target.value as MeetingFilter["sort"] })} className={fieldCls}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title</option><option value="calls">Most open calls</option></select></Field>
+        <Field label="Search" className="col-span-2 lg:col-span-1"><input data-search type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Words, people, tasks" className={`${fieldCls} !rounded-full !bg-card`} /></Field>
+        <Field label="Show"><select value={f.show} onChange={(e) => { set({ show: e.target.value as MeetingFilter["show"] }); setSel([]); }} className={`${fieldCls} !rounded-full !bg-card`}><option value="active">Current</option><option value="starred">Starred</option><option value="archived">Archived</option></select></Field>
+        <Field label="Series"><select value={f.series} onChange={(e) => set({ series: e.target.value })} className={`${fieldCls} !rounded-full !bg-card`}><option value="">All series</option>{seriesList(s).map((x) => <option key={x}>{x}</option>)}</select></Field>
+        <Field label="Sort"><select value={f.sort} onChange={(e) => set({ sort: e.target.value as MeetingFilter["sort"] })} className={`${fieldCls} !rounded-full !bg-card`}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title</option><option value="calls">Most open calls</option></select></Field>
       </div>
       {list.length > 0 && canEdit && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -65,7 +65,7 @@ export default function Meetings() {
                 <div className="min-w-0">
                   <Link href={meetingHref(m.id)} className={cn(linkCls, "break-words font-display text-[1.1rem] leading-snug")}>{m.title}</Link>
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"><span>{formatDate(m.date)}</span>{m.series && <span>· {m.series}</span>}<span>· {a.filter((i) => i.done).length}/{a.length} actions done</span>
-                    {openCalls(m) > 0 && <Chip tone="amber">{openCalls(m)} need a call</Chip>}{late > 0 && <Chip tone="marker">{late} overdue</Chip>}{m.archived && <Chip>Archived</Chip>}{m.isSample && <SampleChip />}</p>
+                    {openCalls(m) > 0 && <Chip tone="amber">{openCalls(m)} {openCalls(m) === 1 ? "needs" : "need"} a call</Chip>}{late > 0 && <Chip tone="marker">{late} overdue</Chip>}{m.archived && <Chip>Archived</Chip>}{m.isSample && <SampleChip />}</p>
                 </div>
                 <Tape mini lines={parseTranscript(m.transcript).lines} items={m.items} className="col-start-2 mt-2 lg:col-start-auto lg:mt-0" />
                 {canEdit ? <button type="button" aria-pressed={m.starred} aria-label={`Star ${m.title}`} onClick={() => act((x) => toggleStar(x, m.id))} className={cn("col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted lg:col-start-auto lg:row-start-auto", m.starred ? "text-signal" : "text-muted-foreground")}><Icon name="star" filled={m.starred} /></button> : <span />}

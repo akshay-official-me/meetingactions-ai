@@ -166,7 +166,7 @@ function Inner({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" className="mx-auto w-full max-w-[78rem] flex-1 px-4 pb-10 pt-6 sm:px-6 lg:pt-9" tabIndex={-1}><Suspense fallback={<Loading />}>{children}</Suspense></main>
-        <p className="no-print mx-auto w-full max-w-[78rem] px-4 pb-24 text-xs text-muted-foreground sm:px-6 lg:pb-6">Sample data from a fictional company. Saved in this browser only.</p>
+        <footer className="no-print mx-auto w-full max-w-[78rem] px-4 pb-24 text-xs text-muted-foreground sm:px-6 lg:pb-6">Sample data from a fictional company. Saved in this browser only.</footer>
         <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
           {NAV.slice(0, 4).map((n) => (
             <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cn("relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px]", active(n.href) ? "font-semibold before:absolute before:inset-x-5 before:top-0 before:h-[3px] before:rounded-full before:bg-marker" : "text-muted-foreground")}>

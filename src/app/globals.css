@@ -87,6 +87,7 @@ h1 { font-weight: 750; } h2, h3 { font-weight: 650; }
 .ln-no { text-align: right; padding-right: 0.65rem; font-family: var(--font-mono); font-size: 0.65rem; line-height: 1.9; color: var(--muted-foreground); user-select: none; }
 .ln-text { font-family: var(--font-record); font-size: 1.04rem; line-height: 1.5; }
 .ln-ev .ln-text > span { background-image: linear-gradient(transparent 12%, color-mix(in oklab, var(--marker) 17%, transparent) 12% 92%, transparent 92%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.15em; }
+@media screen and (min-width: 1024px) { .record .ln-ev { padding-block: 0.95rem; } }
 .ln-hot { background: color-mix(in oklab, var(--marker) 7%, transparent); }
 .line-sel { background: color-mix(in oklab, var(--marker) 13%, transparent); box-shadow: inset 4px 0 0 var(--marker); }
 .line-sel .ln-text > span { background-image: linear-gradient(transparent 8%, color-mix(in oklab, var(--marker) 38%, transparent) 8% 94%, transparent 94%); }
@@ -111,7 +112,7 @@ h1 { font-weight: 750; } h2, h3 { font-weight: 650; }
 @keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.5); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
 .stamp { animation: stamp 250ms cubic-bezier(.2,.8,.2,1) both; transform: rotate(-8deg); }
 .letter-body { field-sizing: content; min-height: 14rem; font-family: var(--font-record); font-size: 1.05rem; line-height: 1.6; }
-.rail-x { scrollbar-width: thin; overscroll-behavior-x: contain; }
+@layer base { .rail-x { position: relative; scrollbar-width: thin; overscroll-behavior-x: contain; } }
 .dotgrid { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; mask-image: linear-gradient(180deg, #000 20%, transparent 90%); }
 
 /* Motion: 150-250ms transforms and one-time entrance. Reduced motion kills all of it. */
