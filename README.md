@@ -4,6 +4,8 @@ Paste a meeting transcript. Get decisions and action items, each with an owner, 
 
 Live: https://meetingactions-ai.pages.dev (one click opens a sample workspace; no account, no card)
 
+**Source:** https://github.com/akshay-official-me/meetingactions-ai
+
 ![MeetingActions AI](docs/screenshot.png)
 
 Built for an ops lead who leaves a weekly sync with a dozen "I'll look into it" lines and no record of who owes what. Competitor notes: `research/COMPETITORS.md`.
@@ -68,3 +70,7 @@ Lint clean. 99 unit tests. Build OK. 44 browser tests pass, 4 skipped (the axe a
 - The rule-based reader covers common wording only.
 
 Built by Akshay Kumar, available for freelance work.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/meetingactions-ai/actions). If all pass, the build is deployed to https://meetingactions-ai.pages.dev (Cloudflare Pages).
