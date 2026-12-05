@@ -1,3 +1,17 @@
+# QA — meetingactions-ai auto-deploy (2026-12-05) — **PASS**
+Reviewer: QA & Security Engineer · commit `1b088d6` · live https://meetingactions-ai.pages.dev
+
+| Check | Result |
+|---|---|
+| Action run | [push to main](https://github.com/akshay-official-me/meetingactions-ai/actions/runs/47541629947): build + deploy succeeded, first attempt; 100 unit, 46 e2e (4 skipped) |
+| Live | 200; CSP (matches public/_headers), nosniff, X-Frame-Options, Referrer-Policy; home page identical to this run's deployment; all home-page scripts 200 |
+| Live smoke | demo sign-in → dashboard |
+| Security | PR runs get no secrets (deploy gated to push on main); token permission read-only; no secret patterns or .env files in history; npm audit 0 |
+
+Shared workflow findings: /data/portfolio/_qa/autodeploy-QA-2026-12-05.md
+
+---
+
 # QA retest: MeetingActions, live https://meetingactions-ai.pages.dev, commit 4b0886e
 
 **Verdict: PASS.** The three open lows are fixed on live; no regression found. Checked 2 Dec 2026 (IST) by QA & Security Engineer.
