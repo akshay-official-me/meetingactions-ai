@@ -20,3 +20,10 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 ## Gotchas
 - e2e uses port 4540. `serve` ignores `_headers`.
 - No python3 here. CI installs chromium and firefox.
+
+## Redesign (paused 6 Dec 2026, no source edits yet)
+- Brief: _qa/DESIGN-AUDIT-2026-12-06.md. Done = new design live, green CI, new screenshots in /data/brand/demo-screens/.
+- Plan: top tabs, no sidebar; /app/ opens transcript beside actions with SVG connectors; compact rows, inline owner/date, date picker "Thu 3 Dec".
+- Plan: chips "Owner unclear"/"Date unclear" once; approvals = list + one open draft; setup pill, no greeting or stat row; new landing, new body font.
+- e2e depends on h1 /Hello/, nav "Meeting sections", li[id^=it-], Owner/Due labels: keep or update deliberately.
+- Push blocked: GitHub token file missing; get it with request_credential (file), never print it.
