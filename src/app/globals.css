@@ -4,12 +4,14 @@
 /* "Marker": a monochrome product with one highlighter-pink accent, used only where the product points at evidence.
    Light = cool fog and ink. Dark = near-black glass and bone text. Each palette is drawn separately, not inverted. */
 :root {
-  --background: #eceef2;
+  --background: #e9ebf0;
   --foreground: #10131a;
-  --muted: #dfe3ea;
+  --muted: #dde1e9;
   --muted-foreground: #464d5e;
-  --card: #f8f9fb;
-  --border: #c9cfdb;
+  --card: #fbfcfd;
+  --border: #cbd0db;
+  --paper: #ffffff;
+  --lift: 0 1px 0 rgb(16 19 26 / .04), 0 14px 30px -22px rgb(16 19 26 / .35);
   --rule: #10131a;
   --primary: #10131a;
   --primary-foreground: #f8f9fb;
@@ -25,8 +27,10 @@
   --foreground: #eceef5;
   --muted: #161924;
   --muted-foreground: #9aa2b8;
-  --card: #10121a;
-  --border: #262b3b;
+  --card: #11131c;
+  --border: #272c3d;
+  --paper: #151823;
+  --lift: 0 1px 0 rgb(255 255 255 / .03), 0 18px 36px -24px rgb(0 0 0 / .9);
   --rule: #eceef5;
   --primary: #eceef5;
   --primary-foreground: #0a0b10;
@@ -55,14 +59,16 @@
   --font-sans: var(--f-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--f-code), ui-monospace, monospace;
+  --font-record: var(--f-record), ui-serif, Georgia, serif;
+  --color-paper: var(--paper);
   --radius-lg: 0.375rem;
   --radius-xl: 0.5rem;
   --radius-2xl: 0.75rem;
 }
 
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-feature-settings: "tnum" 1; }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
-h1 { font-weight: 700; } h2, h3 { font-weight: 600; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-weight: 750; } h2, h3 { font-weight: 650; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
 ::selection { background: color-mix(in oklab, var(--marker) 40%, transparent); }
 
@@ -70,9 +76,42 @@ h1 { font-weight: 700; } h2, h3 { font-weight: 600; }
 .mk { background-image: linear-gradient(transparent 58%, color-mix(in oklab, var(--marker) 42%, transparent) 58% 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.12em; margin: 0 -0.12em; }
 .line-ev { background: color-mix(in oklab, var(--marker) 7%, transparent); box-shadow: inset 3px 0 0 color-mix(in oklab, var(--marker) 45%, transparent); }
 .line-sel { background: color-mix(in oklab, var(--marker) 26%, transparent); box-shadow: inset 4px 0 0 var(--marker); }
-.kicker { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-foreground); }
-.ticket { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem; }
-.ticket::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0.5rem 0 0 0.5rem; background: var(--bar, var(--foreground)); }
+.kicker { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--muted-foreground); }
+.ticket { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 0.875rem; box-shadow: var(--lift); }
+.ticket::before { content: ""; position: absolute; inset: 0.875rem auto 0.875rem -1px; width: 3px; border-radius: 0 3px 3px 0; background: var(--bar, transparent); }
+
+/* The record: a sheet of paper with a ruled margin. Evidence lines carry the highlighter. */
+.sheet { background: var(--paper); border: 1px solid var(--border); border-radius: 0.875rem; box-shadow: var(--lift); }
+.ln { position: relative; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 0.75rem; padding: 0.55rem 1rem 0.55rem 0; min-height: 2.75rem; }
+.ln::before { content: ""; position: absolute; inset: 0 auto 0 3.25rem; width: 1px; background: color-mix(in oklab, var(--marker) 38%, transparent); }
+.ln-no { text-align: right; padding-right: 0.65rem; font-family: var(--font-mono); font-size: 0.65rem; line-height: 1.9; color: var(--muted-foreground); user-select: none; }
+.ln-text { font-family: var(--font-record); font-size: 1.04rem; line-height: 1.5; }
+.ln-ev .ln-text > span { background-image: linear-gradient(transparent 12%, color-mix(in oklab, var(--marker) 17%, transparent) 12% 92%, transparent 92%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.15em; }
+.ln-hot { background: color-mix(in oklab, var(--marker) 7%, transparent); }
+.line-sel { background: color-mix(in oklab, var(--marker) 13%, transparent); box-shadow: inset 4px 0 0 var(--marker); }
+.line-sel .ln-text > span { background-image: linear-gradient(transparent 8%, color-mix(in oklab, var(--marker) 38%, transparent) 8% 94%, transparent 94%); }
+.ln-ev .ln-text > span.sweep-in { animation: ink 700ms cubic-bezier(.3,.7,.2,1) both; background-repeat: no-repeat; }
+@keyframes ink { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+/* Margin notes: on wide screens each slip sits beside the line that produced it, joined by a drawn thread. */
+.record { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.record-only-wide { display: none; }
+@media (min-width: 1024px) {
+  .record { grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); column-gap: 4rem; align-items: start; }
+  .record-only-wide { display: block; }
+  .record[data-placed] .slips { position: relative; }
+  .record[data-placed] .slips > li { position: absolute; inset: 0 0 auto 0; transition: transform 260ms cubic-bezier(.2,.7,.2,1); }
+}
+.thread { fill: none; stroke: var(--marker); stroke-width: 1.5; opacity: .5; transition: opacity 180ms, stroke-width 180ms; stroke-linecap: round; }
+.thread-new { stroke-dasharray: 1; animation: thread 700ms 220ms cubic-bezier(.4,0,.2,1) both; }
+.thread-call { stroke: var(--amber); stroke-dasharray: 5 5; opacity: .85; }
+.thread-done { stroke: var(--ok); opacity: .35; }
+.thread-on { opacity: 1; stroke-width: 2.75; }
+@keyframes thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.5); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+.stamp { animation: stamp 250ms cubic-bezier(.2,.8,.2,1) both; transform: rotate(-8deg); }
+.letter-body { field-sizing: content; min-height: 14rem; font-family: var(--font-record); font-size: 1.05rem; line-height: 1.6; }
+.rail-x { scrollbar-width: thin; overscroll-behavior-x: contain; }
 .dotgrid { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; mask-image: linear-gradient(180deg, #000 20%, transparent 90%); }
 
 /* Motion: 150-250ms transforms and one-time entrance. Reduced motion kills all of it. */
@@ -87,7 +126,6 @@ button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 input[type="checkbox"], input[type="radio"] { accent-color: var(--signal); width: 1.1rem; height: 1.1rem; }
-.rail { background: var(--card); }
 .dotbg { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; }
 .skeleton { background: var(--muted); border-radius: 0.375rem; animation: pulse 1.2s ease-in-out infinite alternate; }
 @keyframes pulse { from { opacity: 0.55; } to { opacity: 1; } }
@@ -99,6 +137,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--signal); width
     --muted: #dfe3ea;
     --muted-foreground: #464d5e;
     --card: #fff;
+    --paper: #fff;
+    --lift: none;
     --border: #c9cfdb;
     --rule: #10131a;
     --primary: #10131a;
@@ -112,6 +152,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--signal); width
   }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .no-print, header, aside, nav { display: none !important; }
+  .record { display: block !important; }
+  .record-only-wide { display: block !important; margin-top: 1rem; }
+  .record .slips { height: auto !important; }
+  .record .slips > li { position: static !important; transform: none !important; margin-bottom: .75rem; }
+  .threads { display: none !important; }
+  .print-show { display: block !important; }
+  .ln-text > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   [data-print-flow] { position: static !important; max-height: none !important; overflow: visible !important; }
   .ticket { break-inside: auto; }
   li[id^="it-"] .ticket, li[id^="it-"].ticket { break-inside: avoid; }

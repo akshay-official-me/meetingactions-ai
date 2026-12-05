@@ -1,18 +1,30 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Chip, Confirm, Note } from "@/components/kit/ui";
-import { formatDate } from "@/lib/dates";
+import { cn } from "@/lib/cn";
+import { shortDate } from "@/lib/dates";
 import { allowed, ROLE_LABEL, me, type Permission } from "@/lib/db";
 import type { ItemStatus } from "@/lib/derive";
 import type { Draft } from "@/lib/email";
+import { openAmbiguities, type Item } from "@/lib/types";
 import { resetWorkspace } from "@/lib/use-db";
 import { useWorkspace } from "./workspace";
 
 export const meetingHref = (id: string, tab?: string, item?: string) => `/app/meeting/?id=${encodeURIComponent(id)}${tab ? `&tab=${tab}` : ""}${item ? `&item=${encodeURIComponent(item)}` : ""}`;
-export function StatusChip({ status, due }: { status: ItemStatus; due?: string | null }) {
+/** Names exactly what a person still has to decide, instead of a generic "needs a call". */
+export function callLabel(it?: Item) {
+  const f = new Set(it ? openAmbiguities(it).map((a) => a.field) : []);
+  return f.has("owner") && f.has("due") ? "Owner and date unclear" : f.has("owner") ? "Owner unclear" : f.has("due") ? "Date unclear" : "Needs a call";
+}
+export function StatusChip({ status, due, item }: { status: ItemStatus; due?: string | null; item?: Item }) {
   const tone = status === "done" ? "ok" : status === "overdue" ? "marker" : status === "needs a call" || status === "due soon" ? "amber" : "plain";
-  const label = { "needs a call": "Needs your call", overdue: "Overdue", "due soon": "Due soon", open: "Open", done: "Done" }[status];
-  return <Chip tone={tone}>{label}{due ? ` · ${formatDate(due).replace(/ \d{4}$/, "")}` : ""}</Chip>;
+  const label = { "needs a call": callLabel(item), overdue: "Overdue", "due soon": "Due soon", open: "Open", done: "Done" }[status];
+  return <Chip tone={tone}>{label}{due ? ` · ${shortDate(due)}` : ""}</Chip>;
+}
+export const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+/** Initials on a disc; a dashed amber ring means nobody has been named. */
+export function Avatar({ name, size = 28, className }: { name: string | null; size?: number; className?: string }) {
+  return <span aria-hidden className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-mono font-semibold", name ? "bg-foreground text-background" : "border border-dashed border-amber text-amber", className)} style={{ width: size, height: size, fontSize: size * 0.36 }}>{name ? initials(name) : "?"}</span>;
 }
 export const DraftChip = ({ d }: { d: Draft }) => <Chip tone={d.status === "approved" ? "ok" : d.status === "rejected" ? "plain" : "amber"}>{d.status === "approved" ? "Approved" : d.status === "rejected" ? "Rejected" : "Waiting for approval"}</Chip>;
 export const SampleChip = () => <Chip>Sample data</Chip>;

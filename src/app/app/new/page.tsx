@@ -60,7 +60,7 @@ export default function NewMeeting() {
           <datalist id="series">{seriesList(s).map((x) => <option key={x} value={x} />)}</datalist>
           <Field label="Transcript" className="mt-3" hint={`One line per turn, "Name: text", timestamps optional. ${c.transcript.length.toLocaleString("en-GB")} of ${MAX_CHARS.toLocaleString("en-GB")} characters. It stays in this browser unless you use your own AI key.`}>
             <LongText printId="print-compose" disabled={locked} value={c.transcript} limit={MAX_CHARS} onValue={(v) => set({ transcript: v })} rows={11} spellCheck={false}
-              placeholder={"[00:01:12] Priya Nair: Marcus, can you send the revised rota by Thursday?\n[00:01:20] Marcus Webb: Sure, I'll do that."} className={`${fieldCls} font-mono text-[12.5px] leading-relaxed`} /></Field>
+              placeholder={"[00:01:12] Priya Nair: Marcus, can you send the revised rota by Thursday?\n[00:01:20] Marcus Webb: Sure, I'll do that."} className={`${fieldCls} !rounded-xl !bg-paper !pl-5 font-record !text-[1.02rem] leading-relaxed shadow-[inset_3px_0_0_color-mix(in_oklab,var(--marker)_55%,transparent)]`} /></Field>
           <ReaderStatus r={reader} onRetry={() => read()} onRules={() => read(true)} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button onClick={() => read()} disabled={locked || !c.transcript.trim()}>Find the actions</Button>

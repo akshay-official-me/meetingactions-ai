@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Familjen_Grotesk, Figtree, Martian_Mono } from "next/font/google";
+import { Azeret_Mono, Funnel_Display, Funnel_Sans, Petrona } from "next/font/google";
 import { themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
-const display = Familjen_Grotesk({ variable: "--f-display", subsets: ["latin"] });
-const body = Figtree({ variable: "--f-body", subsets: ["latin"] });
-const code = Martian_Mono({ variable: "--f-code", subsets: ["latin"] });
+// next/font fetches these free fonts at build time and self-hosts them: no CDN request at runtime.
+const display = Funnel_Display({ variable: "--f-display", subsets: ["latin"] });
+const body = Funnel_Sans({ variable: "--f-body", subsets: ["latin"] });
+/** The voice of the record: transcript lines, quotes and follow-up letters. */
+const record = Petrona({ variable: "--f-record", subsets: ["latin"], style: ["normal", "italic"] });
+const code = Azeret_Mono({ variable: "--f-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "MeetingActions AI: every action item tied to the line that said it",
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${record.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon, IconCopy } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
-import { Button, Card, Confirm, Dialog, Empty, Field, fieldCls, linkCls, Note, PageHeader } from "@/components/kit/ui";
+import { Button, Card, Confirm, Dialog, Empty, Field, fieldCls, linkCls, Note } from "@/components/kit/ui";
 import { addItem, applyReading, deleteMeeting, itemsPrint, mergeReading, saveTranscriptEdit, setArchived, toggleStar, updateDetails, type Reading } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
-import { allowed, todayFor } from "@/lib/db";
+import { allowed } from "@/lib/db";
 import { carriedOver, peopleFor, seriesList, statusOf } from "@/lib/derive";
 import { download, slug } from "@/lib/download";
 import { buildDrafts } from "@/lib/email";
@@ -17,12 +17,13 @@ import { encodeShare, summaryOf } from "@/lib/share";
 import { MAX_CHARS, parseTranscript } from "@/lib/transcript";
 import type { Item, Meeting } from "@/lib/types";
 import { latest } from "@/lib/use-db";
-import { DraftCard, NothingSent } from "./draft-card";
+import { NothingSent } from "./draft-card";
+import { Drafts } from "./drafts";
 import { LongText } from "./long-text";
-import { DateInput, ItemCard } from "./item-card";
+import { DatePicker } from "./date-picker";
+import { Marked } from "./marked";
 import { meetingHref, RoleNote, SampleChip, StatusChip } from "./parts";
 import { ReaderStatus } from "./reader-status";
-import { TranscriptView } from "./transcript-view";
 import { useReader } from "./use-reader";
 import { useAct, useWorkspace } from "./workspace";
 
@@ -37,23 +38,12 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
   const tab = TABS.some(([t]) => t === asked) ? asked : "actions";
   const parsed = useMemo(() => parseTranscript(m.transcript), [m.transcript]);
   const people = peopleFor(s, parsed.speakers);
-  const today = todayFor(s, m);
   const canEdit = allowed(s, "edit") && !m.archived;
   const actions = m.items.filter((i) => i.kind === "action");
   const decisions = m.items.filter((i) => i.kind === "decision");
   const drafts = buildDrafts(m, s.settings);
   const earlier = carriedOver(s, m);
-  const [sel, setSel] = useState<{ id: string; line: number; tick: number } | null>(() => {
-    const it = m.items.find((i) => i.id === focus);
-    return it ? { id: it.id, line: it.evidence[0].line, tick: 1 } : null;
-  });
-  const pane = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (focus) document.getElementById(`it-${focus}`)?.scrollIntoView({ block: "center" }); }, [focus]);
-  const showLine = (id: string, line: number) => {
-    setSel((x) => ({ id, line, tick: (x?.tick ?? 0) + 1 }));
-    if (window.innerWidth < 1024) pane.current?.scrollIntoView({ block: "start" });
-  };
-  const lineSets = { ev: new Set(m.items.flatMap((i) => i.evidence.map((e) => e.line))), on: new Set(sel ? [sel.line] : []) };
+  useEffect(() => { if (focus) setTimeout(() => document.getElementById(`it-${focus}`)?.scrollIntoView({ block: "center" }), 350); }, [focus]);
 
   const [dialog, setDialog] = useState<"" | "edit" | "delete" | "share" | "add">("");
   const [details, setDetails] = useState({ title: m.title, series: m.series, date: m.date });
@@ -68,59 +58,61 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
     download(`${name}.ics`, toIcs(rows, new Date().toISOString()), "text/calendar");
   };
 
-  const list = (items: Item[], noun: string) => items.length === 0 ? (
+  const empty = (noun: string) => (
     <Empty title={`No ${noun} found`} body={`Nothing in this transcript was read as ${noun === "actions" ? "an action" : "a decision"}. Add one from any line.`} action={canEdit ? <Button variant="outline" onClick={() => { setDraft({ ...draft, kind: noun === "actions" ? "action" : "decision" }); setDialog("add"); }}>Add from a line</Button> : undefined} />
-  ) : (
-    <ul className="space-y-3">{items.map((it, i) => <ItemCard key={it.id} item={it} m={m} n={i + 1} people={people} today={today} lineTime={(l) => parsed.lines[l - 1]?.time} active={sel?.id === it.id} onEvidence={showLine} />)}</ul>
   );
+  const shown = tab === "decisions" ? decisions : actions;
+  const quiet = "!px-3 text-muted-foreground hover:text-foreground";
 
   return (
     <>
-      <PageHeader title={m.title} sub={`${formatDate(m.date)}${m.series ? ` · ${m.series}` : ""} · ${actions.length} actions, ${decisions.length} decisions`}
-        actions={<>
-          {allowed(s, "edit") && <Button variant="outline" aria-pressed={m.starred} onClick={() => act((x) => toggleStar(x, m.id))}><Icon name="star" size={16} filled={m.starred} />{m.starred ? "Starred" : "Star"}</Button>}
-          {canEdit && <Button variant="outline" onClick={openEdit}>Edit details</Button>}
-          {allowed(s, "edit") && <Button variant="outline" onClick={() => act((x) => setArchived(x, [m.id], !m.archived), m.archived ? "Restored. Approvals need a fresh check." : "Archived", true)}><Icon name="archive" size={16} />{m.archived ? "Restore" : "Archive"}</Button>}
-          <Button variant="outline" onClick={() => setDialog("share")}><Icon name="share" size={16} />Share</Button>
-          {allowed(s, "admin") && <Button variant="ghost" onClick={() => setDialog("delete")}>Delete</Button>}
-        </>} />
-      <div className="mb-3 flex flex-wrap items-center gap-2">{m.isSample && <SampleChip />}<span className="font-mono text-[11px] text-muted-foreground">Read by: {m.engine.label}{m.engine.dropped ? `, ${m.engine.dropped} unverifiable item(s) dropped` : ""}</span></div>
+      <header className="mb-4">
+        <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{formatDate(m.date)}{m.series ? ` · ${m.series}` : ""} · {actions.length} actions, {decisions.length} decisions</span>
+          {m.isSample && <SampleChip />}
+        </p>
+        <h1 className="mt-1.5 max-w-3xl break-words text-3xl sm:text-[2.6rem] sm:leading-[1.05]">{m.title}</h1>
+        <div className="no-print -ml-3 mt-1 flex flex-wrap items-center">
+          {allowed(s, "edit") && <Button variant="ghost" className={quiet} aria-pressed={m.starred} onClick={() => act((x) => toggleStar(x, m.id))}><Icon name="star" size={16} filled={m.starred} />{m.starred ? "Starred" : "Star"}</Button>}
+          {canEdit && <Button variant="ghost" className={quiet} onClick={openEdit}>Edit details</Button>}
+          {allowed(s, "edit") && <Button variant="ghost" className={quiet} onClick={() => act((x) => setArchived(x, [m.id], !m.archived), m.archived ? "Restored. Approvals need a fresh check." : "Archived", true)}><Icon name="archive" size={16} />{m.archived ? "Restore" : "Archive"}</Button>}
+          <Button variant="ghost" className={quiet} onClick={() => setDialog("share")}><Icon name="share" size={16} />Share</Button>
+          {allowed(s, "admin") && <Button variant="ghost" className={quiet} onClick={() => setDialog("delete")}>Delete</Button>}
+          <span className="px-3 font-mono text-[10px] text-muted-foreground">Read by: {m.engine.label}{m.engine.dropped ? `, ${m.engine.dropped} unverifiable item(s) dropped` : ""}</span>
+        </div>
+      </header>
       {m.archived && <Note tone="amber" className="mb-3">This meeting is archived and read-only. Restore it to change anything; approvals then need a fresh check.</Note>}
       <RoleNote need="edit" />
-      <nav aria-label="Meeting sections" className="no-print mb-4 flex flex-wrap gap-1 border-b border-border pb-2">
-        {TABS.map(([t, label]) => <Link key={t} href={meetingHref(m.id, t)} replace scroll={false} aria-current={tab === t ? "page" : undefined} className={cn("inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm", tab === t ? "bg-primary font-semibold text-primary-foreground" : "hover:bg-muted")}>{label}{t === "actions" ? ` ${actions.length}` : t === "decisions" ? ` ${decisions.length}` : t === "emails" ? ` ${drafts.length}` : ""}</Link>)}
+      <nav aria-label="Meeting sections" className="no-print rail-x mb-5 flex gap-1 overflow-x-auto border-b border-border sm:gap-4">
+        {TABS.map(([t, label]) => <Link key={t} href={meetingHref(m.id, t)} replace scroll={false} aria-current={tab === t ? "page" : undefined} className={cn("relative inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center gap-1.5 px-2 text-sm", tab === t ? "font-semibold after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full after:bg-marker" : "text-muted-foreground hover:text-foreground")}>{label}{t === "actions" ? ` ${actions.length}` : t === "decisions" ? ` ${decisions.length}` : t === "emails" ? ` ${drafts.length}` : ""}</Link>)}
       </nav>
 
       {(tab === "actions" || tab === "decisions") && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-          <div className="min-w-0 space-y-3">
-            <div className="no-print flex flex-wrap gap-2">
-              {canEdit && <Button variant="outline" onClick={() => { setDraft({ ...draft, kind: tab === "actions" ? "action" : "decision", line: sel?.line ?? draft.line }); setDialog("add"); }}><Icon name="plus" size={16} />Add from a line</Button>}
-              <Button variant="ghost" onClick={() => download(`${name}.csv`, toCsv(m.items, m.title, m.date), "text/csv")}>CSV</Button>
-              <Button variant="ghost" onClick={() => download(`${name}.md`, toMarkdown(m.items, m.title, m.date), "text/markdown")}>Markdown</Button>
-              <Button variant="ghost" onClick={ics}>Calendar (.ics)</Button>
-              <Button variant="ghost" onClick={() => window.print()}>Print or PDF</Button>
-            </div>
-            {list(tab === "actions" ? actions : decisions, tab)}
-            {tab === "actions" && earlier.length > 0 && (
-              <section aria-labelledby="earlier-h">
-                <h2 id="earlier-h" className="mb-2 mt-4 text-xl">Still open from earlier meetings in this series</h2>
-                <ul className="space-y-2">{earlier.map((r) => <li key={r.key}><Card bar="var(--amber)"><Link href={meetingHref(r.m.id, "actions", r.it.id)} className={`${linkCls} text-sm`}>{r.it.text}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{r.it.owner ?? "No owner"} · {formatDate(r.m.date)} <StatusChip status={statusOf(r.it, r.today)} due={r.it.due} /></p></Card></li>)}</ul>
+        <>
+          <div className="no-print -mx-1 mb-4 flex flex-wrap items-center gap-1">
+            {canEdit && <Button variant="outline" onClick={() => { setDraft({ ...draft, kind: tab === "actions" ? "action" : "decision" }); setDialog("add"); }}><Icon name="plus" size={16} />Add from a line</Button>}
+            <span className="kicker ml-auto hidden px-2 sm:block">Take it with you</span>
+            <Button variant="ghost" className={quiet} onClick={() => download(`${name}.csv`, toCsv(m.items, m.title, m.date), "text/csv")}>CSV</Button>
+            <Button variant="ghost" className={quiet} onClick={() => download(`${name}.md`, toMarkdown(m.items, m.title, m.date), "text/markdown")}>Markdown</Button>
+            <Button variant="ghost" className={quiet} onClick={ics}>Calendar (.ics)</Button>
+            <Button variant="ghost" className={quiet} onClick={() => window.print()}>Print or PDF</Button>
+          </div>
+          <Marked key={`${m.id}-${tab}`} m={m} items={shown} focus={focus}
+            before={shown.length === 0 ? empty(tab) : undefined}
+            after={tab === "actions" && earlier.length > 0 ? (
+              <section aria-labelledby="earlier-h" className="mt-8">
+                <h2 id="earlier-h" className="mb-2 text-lg">Still open from earlier meetings in this series</h2>
+                <ul className="space-y-2">{earlier.map((r) => <li key={r.key}><Card bar="var(--amber)"><Link href={meetingHref(r.m.id, "actions", r.it.id)} className={`${linkCls} text-sm`}>{r.it.text}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{r.it.owner ?? "No owner"} · {formatDate(r.m.date)} <StatusChip status={statusOf(r.it, r.today)} due={r.it.due} item={r.it} /></p></Card></li>)}</ul>
               </section>
-            )}
-          </div>
-          <div ref={pane} data-print-flow className="min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:self-start">
-            <h2 className="kicker mb-2">Transcript</h2>
-            <TranscriptView lines={parsed.lines} evidenceLines={lineSets.ev} selected={lineSets.on} scrollTo={sel} />
-          </div>
-        </div>
+            ) : undefined} />
+        </>
       )}
       {tab === "emails" && (
-        <div className="max-w-3xl">
-          <NothingSent />
-          {actions.some((a) => !a.owner) && <Note tone="amber" className="mt-3">Actions without an owner: {actions.filter((a) => !a.owner).length}. No email covers them yet.</Note>}
-          {drafts.length === 0 ? <div className="mt-4"><Empty title="No drafts yet" body="A draft appears for each person once an action has an owner." /></div> : <ul className="mt-4 space-y-4">{drafts.map((d) => <DraftCard key={d.owner} m={m} d={d} />)}</ul>}
-        </div>
+        <>
+          <div className="mb-5"><NothingSent /></div>
+          {actions.some((a) => !a.owner) && <Note tone="amber" className="mb-4">Actions without an owner: {actions.filter((a) => !a.owner).length}. No email covers them yet.</Note>}
+          {drafts.length === 0 ? <Empty title="No drafts yet" body="A draft appears for each person once an action has an owner." /> : <Drafts rows={drafts.map((d) => ({ m, d }))} />}
+        </>
       )}
       {tab === "transcript" && <TranscriptTab m={m} canEdit={canEdit} />}
       {tab === "history" && (
@@ -147,7 +139,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
           <Field label={draft.kind === "action" ? "What has to happen" : "What was decided"}><LongText printId="print-add" rows={2} limit={300} value={draft.text} onValue={(text) => setDraft((d) => ({ ...d, text }))} className={fieldCls} /></Field>
           {draft.kind === "action" && <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Owner"><select value={draft.owner} onChange={(e) => setDraft({ ...draft, owner: e.target.value })} className={fieldCls}><option value="">Not assigned</option>{people.map((p) => <option key={p}>{p}</option>)}</select></Field>
-            <label className="block"><span className="kicker mb-1 block">Due</span><DateInput id="add-due" value={draft.due} onCommit={(v) => setDraft((d) => ({ ...d, due: v }))} className={fieldCls} /></label>
+            <div><span className="kicker mb-1 block">Due</span><DatePicker id="add-due" label="Due date" value={draft.due} from={m.date} clearable empty="No date" onCommit={(v) => setDraft((d) => ({ ...d, due: v }))} className="w-full" /></div>
           </div>}
           <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setDialog("")}>Close</Button><Button type="submit">Add item</Button></div>
         </form>

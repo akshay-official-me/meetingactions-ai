@@ -1,28 +1,31 @@
 "use client";
-import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import type { Line } from "@/lib/transcript";
 
-export function TranscriptView({ lines, evidenceLines, selected, scrollTo }: { lines: Line[]; evidenceLines: Set<number>; selected: Set<number>; scrollTo: { line: number; tick: number } | null }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!scrollTo || !box.current) return;
-    const row = box.current.querySelector<HTMLElement>(`[data-line="${scrollTo.line}"]`);
-    if (row) box.current.scrollTop = Math.max(0, row.offsetTop - box.current.clientHeight / 3);
-  }, [scrollTo]);
+const clock = (t?: string) => t?.replace(/^00:/, "");
+
+/** The record itself: numbered lines on a ruled sheet. Lines that produced an item are inked and can be followed back. */
+export function TranscriptView({ lines, evidenceLines, selected, hot, onPick, onHover }: { lines: Line[]; evidenceLines: Set<number>; selected: Set<number>; hot?: Set<number>; onPick?: (line: number) => void; onHover?: (line: number | null) => void }) {
   return (
-    <div ref={box} data-print-flow tabIndex={0} role="region" aria-label="Transcript with evidence lines marked" className="relative max-h-[28rem] overflow-y-auto rounded-lg border border-border bg-card lg:max-h-[calc(100vh-8rem)]">
-      <ol className="py-1 font-mono text-[12.5px] leading-relaxed">
-        {lines.map((l) => (
-          <li key={l.n} data-line={l.n} id={`line-${l.n}`} className={cn("grid grid-cols-[2.25rem_1fr] gap-x-2 px-3 py-1.5", selected.has(l.n) ? "line-sel" : evidenceLines.has(l.n) && "line-ev")}>
-            <span className="select-none text-right text-muted-foreground">{l.n}</span>
-            <span>
-              {l.speaker && <b className="font-semibold text-foreground">{l.speaker}</b>}
-              {l.time && <span className="ml-2 text-muted-foreground">{l.time}</span>}
-              <span className="block font-sans text-[13.5px] text-foreground/90">{l.text}</span>
-            </span>
-          </li>
-        ))}
+    <div data-print-flow role="region" aria-label="Transcript with evidence lines marked" className="sheet overflow-hidden py-2">
+      <ol>
+        {lines.map((l) => {
+          const ev = evidenceLines.has(l.n);
+          return (
+            <li key={l.n} data-line={l.n} onMouseEnter={() => ev && onHover?.(l.n)} onMouseLeave={() => ev && onHover?.(null)}
+              className={cn("ln", ev && "ln-ev", hot?.has(l.n) && "ln-hot", selected.has(l.n) && "line-sel")}>
+              <span className="ln-no">{l.n}</span>
+              <div className="min-w-0">
+                {(l.speaker || l.time) && <p className="flex flex-wrap items-baseline gap-x-2 leading-tight">
+                  {l.speaker && <b className="text-[12.5px] font-semibold">{l.speaker}</b>}
+                  {l.time && <span className="font-mono text-[10px] text-muted-foreground">{clock(l.time)}</span>}
+                </p>}
+                <p className={cn("ln-text break-words", !ev && "text-muted-foreground")}><span className={cn(ev && "sweep-in")} style={ev ? { animationDelay: `${Math.min(l.n * 40, 700)}ms` } : undefined}>{l.text}</span></p>
+              </div>
+              {ev && onPick && <button type="button" onClick={() => onPick(l.n)} aria-label={`Go to what was taken from line ${l.n}`} className="no-print absolute inset-0 h-full w-full cursor-pointer rounded-sm" />}
+            </li>
+          );
+        })}
       </ol>
     </div>
   );

@@ -1,26 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { IconFlag, IconQuote } from "@/components/kit/icons";
-import { Button, Chip, fieldCls } from "@/components/kit/ui";
+import { IconCheck, IconFlag, IconTrash } from "@/components/kit/icons";
+import { Button, fieldCls } from "@/components/kit/ui";
 import { removeItem, setDone, setDue, setOwner, setText } from "@/lib/actions";
 import { cn } from "@/lib/cn";
-import { formatDate, parseIso, isIso } from "@/lib/dates";
+import { shortDate } from "@/lib/dates";
 import { allowed } from "@/lib/db";
 import { statusOf } from "@/lib/derive";
 import { strength } from "@/lib/read";
+import type { Line } from "@/lib/transcript";
 import { openAmbiguities, type Item, type Meeting } from "@/lib/types";
-import { StatusChip } from "./parts";
+import { DatePicker } from "./date-picker";
+import { Avatar, StatusChip } from "./parts";
 import { useAct, useWorkspace } from "./workspace";
-
-/** A date box that only saves complete, believable dates, so half-typed years never overwrite anything. */
-export function DateInput({ value, onCommit, id, className, disabled, ...rest }: { value: string; onCommit: (v: string) => void; id: string; className?: string; disabled?: boolean; "aria-describedby"?: string }) {
-  const [text, setText] = useState(value);
-  const [seen, setSeen] = useState(value);
-  if (seen !== value) { setSeen(value); setText(value); }
-  return <input {...rest} id={id} type="date" disabled={disabled} value={text} className={className}
-    onChange={(e) => { const v = e.target.value; setText(v); if (v !== value && isIso(v) && new Date(parseIso(v)).getUTCFullYear() >= 2000) onCommit(v); }}
-    onBlur={() => setText(value)} />;
-}
 
 /** Rewording is saved when the box loses focus or the page goes away, so typed text is not lost. */
 function Wording({ item, meeting, onDone }: { item: Item; meeting: string; onDone: () => void }) {
@@ -41,88 +33,95 @@ function Wording({ item, meeting, onDone }: { item: Item; meeting: string; onDon
     return () => { window.removeEventListener("pagehide", leave); leave(); };
   }, []);
   return (
-    <div className="mt-2">
+    <div className="min-w-0 flex-1">
       <label className="kicker block" htmlFor={`w-${item.id}`}>Task wording</label>
-      <textarea id={`w-${item.id}`} autoFocus rows={2} maxLength={300} value={text} onChange={(e) => { setValue(e.target.value); latest.current = e.target.value; }} onBlur={() => commit.current()} className={cn(fieldCls, "mt-1")} />
+      <textarea id={`w-${item.id}`} autoFocus rows={3} maxLength={300} value={text} onChange={(e) => { setValue(e.target.value); latest.current = e.target.value; }} onBlur={() => commit.current()} className={cn(fieldCls, "mt-1")} />
       <div className="mt-2 flex flex-wrap items-center gap-2"><Button variant="outline" onClick={onDone}>Done editing</Button>{text.length >= 300 && <span role="alert" className="text-xs text-amber">At the 300-character limit: anything past it was not added.</span>}{!text.trim() && <span role="alert" className="text-xs text-amber">Empty wording is not saved.</span>}</div>
     </div>
   );
 }
 
-export function ItemCard({ item, m, n, people, today, lineTime, active, onEvidence }: { item: Item; m: Meeting; n: number; people: string[]; today: string; lineTime: (line: number) => string | undefined; active: boolean; onEvidence: (id: string, line: number) => void }) {
+const iconBtn = "no-print inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground";
+const ask = "min-h-11 rounded-full border border-amber/60 bg-paper px-3.5 text-xs font-semibold text-amber hover:border-amber";
+
+/** One slip in the margin: what, who and when at a glance; open questions once; the line that said it one tap away. */
+export function ItemCard({ item, m, n, people, today, lines, active, onEvidence, onHover }: { item: Item; m: Meeting; n: number; people: string[]; today: string; lines: Line[]; active: number | null; onEvidence: (id: string, line: number) => void; onHover?: (on: boolean) => void }) {
   const { s } = useWorkspace();
   const act = useAct();
   const [editing, setEditing] = useState(false);
+  const [more, setMore] = useState(false);
   const locked = !allowed(s, "edit") || m.archived;
   const open = openAmbiguities(item);
   const isAction = item.kind === "action";
   const ref = { m: m.id, i: item.id };
-  const bar = !isAction ? "var(--marker)" : item.done ? "var(--ok)" : open.length ? "var(--amber)" : "var(--foreground)";
   const idp = `it-${item.id}`;
+  const status = statusOf(item, today);
   const firm = strength(item);
+  const lineOf = (k: number) => lines[k - 1];
   return (
-    <li id={idp} className={cn("ticket p-4 pl-5", active && "ring-2 ring-ring/60")} style={{ ["--bar" as string]: bar }}>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="kicker">{isAction ? "Action" : "Decision"} {String(n).padStart(2, "0")}</span>
-        {isAction && <StatusChip status={statusOf(item, today)} />}
-        <Chip tone={firm.level === 1 ? "amber" : "plain"}><span className="sr-only">Evidence strength: </span>{firm.label}</Chip>
+    <div onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)} className={cn("ticket rise p-3.5 sm:p-4", active !== null && "!border-foreground/60 ring-4 ring-marker/20")} style={{ ["--bar" as string]: !isAction ? "var(--foreground)" : item.done ? "var(--ok)" : open.length ? "var(--amber)" : "var(--marker)", animationDelay: `${Math.min(n * 45, 400)}ms` }}>
+      <div className="flex items-start gap-1">
+        {isAction && (
+          <label className="-ml-2 -mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+            <input type="checkbox" aria-label="Done" disabled={locked} checked={!!item.done} onChange={(e) => act((x) => setDone(x, ref, e.target.checked), e.target.checked ? "Marked done" : "Reopened", true)} className="peer sr-only" />
+            <span aria-hidden className={cn("flex h-6 w-6 items-center justify-center rounded-full border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring", item.done ? "border-ok bg-ok text-background" : "border-foreground/35 text-transparent hover:text-foreground/40")}><IconCheck width={14} height={14} strokeWidth={2.6} /></span>
+          </label>
+        )}
+        {editing && !locked ? <Wording item={item} meeting={m.id} onDone={() => setEditing(false)} /> : <p className={cn("min-w-0 flex-1 break-words pt-0.5 font-display text-[1.075rem] font-semibold leading-snug tracking-tight", item.done && "text-muted-foreground line-through decoration-ok")}><span className="sr-only">{isAction ? "Action" : "Decision"} {n}: </span>{item.text}</p>}
+        {!locked && !editing && <button type="button" aria-label="Edit wording" onClick={() => setEditing(true)} className={cn(iconBtn, "-mr-2 -mt-2")}><svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round"><path d="M10.500 2.500l3 3-8 8H2.500v-3zM9 4l3 3" /></svg></button>}
       </div>
-      {editing && !locked ? <Wording item={item} meeting={m.id} onDone={() => setEditing(false)} /> : <p className={cn("mt-2 break-words font-display text-lg font-semibold leading-snug tracking-tight", item.done && "line-through decoration-ok decoration-2")}>{item.text}</p>}
 
       {isAction && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="min-w-0">
-            <label htmlFor={`${idp}-o`} className="kicker block">Owner</label>
-            <select id={`${idp}-o`} disabled={locked} value={item.owner ?? ""} onChange={(e) => act((x) => setOwner(x, ref, e.target.value || null), "Owner saved", true)} className={cn(fieldCls, "mt-1", !item.owner && "border-amber text-amber")}>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="relative inline-flex min-w-0 items-center">
+            <Avatar name={item.owner} size={26} className="pointer-events-none absolute left-2.5" />
+            <label htmlFor={`${idp}-o`} className="sr-only">Owner</label>
+            <select id={`${idp}-o`} disabled={locked} value={item.owner ?? ""} onChange={(e) => act((x) => setOwner(x, ref, e.target.value || null), "Owner saved", true)}
+              className={cn("min-h-11 max-w-full cursor-pointer appearance-none rounded-full border pl-11 pr-8 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-70", item.owner ? "border-border bg-paper hover:border-foreground/60" : "border-dashed border-amber bg-amber/10 text-amber")}>
               <option value="">Not assigned</option>
               {[...new Set([...people, ...(item.owner ? [item.owner] : [])])].map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
-            {item.humanOwner && <p className="mt-1 text-xs text-muted-foreground">Set by a person</p>}
+            <svg aria-hidden width="10" height="10" viewBox="0 0 10 10" className="pointer-events-none absolute right-3" fill="none" stroke="currentColor" strokeWidth="1.500"><path d="M2 3.500l3 3 3-3" /></svg>
           </div>
-          <div className="min-w-0">
-            <label htmlFor={`${idp}-d`} className="kicker block">Due</label>
-            <div className="mt-1 flex gap-2">
-              <DateInput id={`${idp}-d`} disabled={locked} value={item.due ?? ""} onCommit={(v) => act((x) => setDue(x, ref, v), "Due date saved", true)} className={cn(fieldCls, "min-w-0 flex-1", !item.due && "border-amber")} />
-              {item.due && !locked && <Button variant="ghost" onClick={() => act((x) => setDue(x, ref, null), "Due date removed", true)} aria-label={`Clear due date: ${item.text}`}>Clear</Button>}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {item.due ? <>{formatDate(item.due)}{item.humanDue ? ", set by a person" : item.dueText ? <>, read from &ldquo;{item.dueText}&rdquo;</> : ""}{item.dueNote && !item.humanDue ? `. ${item.dueNote[0].toUpperCase() + item.dueNote.slice(1)}.` : ""}</> : item.humanDue ? "No due date, confirmed by a person" : "No date set"}
-            </p>
-          </div>
+          <DatePicker label="Due date" value={item.due ?? ""} from={m.date} disabled={locked} clearable empty={item.humanDue ? "No due date" : "No date"} onCommit={(v) => act((x) => setDue(x, ref, v || null), v ? "Due date saved" : "Due date removed", true)} />
+          {(status === "overdue" || status === "due soon") && <StatusChip status={status} />}
         </div>
       )}
+      {(item.humanDue || item.humanOwner) && <p className="mt-1.5 text-xs text-muted-foreground">{item.humanDue ? (item.due ? "Date set by a person" : "No due date, confirmed by a person") : "Owner set by a person"}</p>}
 
-      {open.length > 0 && (
-        <ul className="mt-3 space-y-2" aria-label="Open questions">
+      {open.length > 0 && !item.done && (
+        <ul className="mt-2.5 space-y-2" aria-label="Open questions">
           {open.map((a) => (
-            <li key={a.code} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
-              <span className="flex min-w-0 flex-1 basis-48 gap-2"><IconFlag className="mt-0.5 shrink-0" width={16} height={16} /><span><b className="font-semibold">{a.field === "owner" ? "Owner unclear." : "Date unclear."}</b> {a.reason}</span></span>
-              {!locked && a.field === "due" && !item.due && <Button variant="outline" className="text-xs" onClick={() => act((x) => setDue(x, ref, null), "Marked as no due date", true)}>No due date needed</Button>}
-              {!locked && a.field === "due" && item.due && <Button variant="outline" className="text-xs" onClick={() => act((x) => setDue(x, ref, item.due), "Date confirmed", true)}>Confirm this date</Button>}
-              {!locked && a.field === "owner" && item.owner && <Button variant="outline" className="text-xs" onClick={() => act((x) => setOwner(x, ref, item.owner), "Owner confirmed", true)}>Confirm {item.owner}</Button>}
+            <li key={a.code} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-amber/10 px-3 py-2 text-[13px] leading-snug text-amber">
+              <span className="flex min-w-0 flex-1 basis-44 gap-2"><IconFlag className="mt-px shrink-0" width={15} height={15} /><span><b className="font-semibold">{a.field === "owner" ? "Owner unclear." : "Date unclear."}</b> {a.reason}</span></span>
+              {!locked && a.field === "due" && <button type="button" className={ask} onClick={() => act((x) => setDue(x, ref, item.due), item.due ? "Date confirmed" : "Marked as no due date", true)}>{item.due ? `Keep ${shortDate(item.due)}` : "No date needed"}</button>}
+              {!locked && a.field === "owner" && item.owner && <button type="button" className={ask} onClick={() => act((x) => setOwner(x, ref, item.owner), "Owner confirmed", true)}>Keep {item.owner.split(" ")[0]}</button>}
             </li>
           ))}
         </ul>
       )}
 
-      <ul className="mt-3 space-y-1.5" aria-label="Evidence from the transcript">
+      <ul className="mt-2" aria-label="Evidence from the transcript">
         {item.evidence.map((e) => (
           <li key={e.line}>
-            <button type="button" onClick={() => onEvidence(item.id, e.line)} className="group flex min-h-11 w-full items-start gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-sm hover:border-border hover:bg-muted" aria-label={`Show line ${e.line} in the transcript: ${e.quote}`}>
-              <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded bg-marker/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground"><IconQuote width={12} height={12} />L{e.line}{lineTime(e.line) ? ` ${lineTime(e.line)}` : ""}</span>
-              <span className="min-w-0 break-words italic text-muted-foreground group-hover:text-foreground">&ldquo;{e.quote}&rdquo;</span>
+            <button type="button" aria-expanded={active === e.line} onClick={() => onEvidence(item.id, e.line)} className="group -mx-1.5 flex min-h-11 w-[calc(100%+0.75rem)] items-center gap-2.5 rounded-lg px-1.5 py-1 text-left hover:bg-marker/10" aria-label={`Show line ${e.line} in the transcript: ${e.quote}`}>
+              <span className="shrink-0 rounded-md bg-marker/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold">L{e.line}{lineOf(e.line)?.time ? ` · ${lineOf(e.line)!.time!.replace(/^00:/, "")}` : ""}</span>
+              <span className="min-w-0 truncate font-record text-[0.95rem] italic text-muted-foreground group-hover:text-foreground">&ldquo;{e.quote}&rdquo;</span>
             </button>
+            {active === e.line && lineOf(e.line) && (
+              <div className="rise mb-2 rounded-xl border border-border bg-paper py-1 lg:hidden">
+                {[e.line - 1, e.line, e.line + 1].map((k) => lineOf(k) && <p key={k} className={cn("px-3 py-1 font-record text-[0.95rem] leading-snug", k === e.line ? "bg-marker/15" : "text-muted-foreground")}><b className="mr-1.5 font-sans text-xs">{lineOf(k)!.speaker}</b>{lineOf(k)!.text}</p>)}
+              </div>
+            )}
           </li>
         ))}
       </ul>
-      <p className="mt-2 break-words font-mono text-[11px] text-muted-foreground">Why this was picked: {item.rule}</p>
-      {!locked && (
-        <div className="no-print mt-2 flex flex-wrap gap-2 border-t border-border pt-2">
-          {isAction && <label className="flex min-h-11 cursor-pointer items-center gap-2 pr-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={!!item.done} onChange={(e) => act((x) => setDone(x, ref, e.target.checked), e.target.checked ? "Marked done" : "Reopened", true)} />Done</label>}
-          {!editing && <Button variant="ghost" onClick={() => setEditing(true)}>Edit wording</Button>}
-          <Button variant="ghost" onClick={() => act((x) => removeItem(x, ref), "Item removed", true)}>Remove</Button>
-        </div>
-      )}
-    </li>
+
+      <div className="no-print -mb-1.5 flex items-center justify-between gap-2 border-t border-border/70 pt-1">
+        <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><span aria-hidden className="inline-flex gap-0.5">{[1, 2, 3].map((k) => <i key={k} className={cn("h-3 w-1 rounded-sm", k <= firm.level ? (firm.level === 1 ? "bg-amber" : "bg-foreground") : "bg-border")} />)}</span><span className="sr-only">Evidence strength: </span>{firm.level === 1 ? "Open question" : firm.label}<span aria-hidden>{more ? "−" : "+"}</span></button>
+        {!locked && <button type="button" aria-label="Remove" onClick={() => act((x) => removeItem(x, ref), "Item removed", true)} className={cn(iconBtn, "-mr-2")}><IconTrash width={16} height={16} /></button>}
+      </div>
+      {more && <p className="mt-2 break-words text-xs leading-relaxed text-muted-foreground">Picked because: {item.rule}.{item.dueText ? ` Date read from “${item.dueText}”.` : ""}{item.dueNote && !item.humanDue ? ` ${item.dueNote[0].toUpperCase() + item.dueNote.slice(1)}.` : ""}</p>}
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SiteShell } from "@/components/kit/site-shell";
-import { Button, Card, Field, fieldCls, linkCls, Note, Skeleton } from "@/components/kit/ui";
+import { Button, Card, Field, fieldCls, linkCls, Skeleton } from "@/components/kit/ui";
 import { signIn, signUp, type Result } from "@/lib/actions";
 import { me, ROLE_LABEL, type State } from "@/lib/db";
 import { DEMO_USER } from "@/lib/seed";
@@ -21,12 +21,19 @@ export default function SignIn() {
   };
   return (
     <SiteShell name="MeetingActions AI" tagline="Transcript in, accountable actions out" repo="https://github.com/akshay-official-me/meetingactions-ai">
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-4xl">Sign in to the <span className="mk">demo workspace</span></h1>
-        <Note className="mt-4">This is a demo with no accounts server and no passwords. Everything, including a profile you create, stays in this browser. The sample company, Calder &amp; Finch, is fictional.</Note>
-        {!s ? <div className="mt-5 space-y-3"><Skeleton className="h-12" /><Skeleton className="h-40" /></div> : <>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-20">
+        <div>
+          <h1 className="text-4xl sm:text-6xl sm:leading-[0.98]">Take a seat at the <span className="mk">demo desk</span></h1>
+          <p className="mt-5 max-w-md text-muted-foreground">This is a demo with no accounts server and no passwords. Everything, including a profile you create, stays in this browser. The sample company, Calder &amp; Finch, is fictional.</p>
+          <figure aria-hidden className="sheet mt-8 hidden max-w-md py-2 lg:block">
+            {[["7", "Priya Nair", "Marcus, can you chase the agency?", true], ["8", "Marcus Webb", "Yes, I'll get the request to Tom by Thursday.", true], ["9", "Aisha Bello", "Someone should look at the dock rota.", false]].map(([n, who, text, on]) => <div key={n as string} className={`ln ${on ? "ln-ev" : ""}`}><span className="ln-no">{n}</span><div><b className="text-xs">{who}</b><p className="ln-text"><span>{text}</span></p></div></div>)}
+            <figcaption className="px-5 pb-1 pt-2 text-[11px] text-muted-foreground">Sample lines from a fictional meeting</figcaption>
+          </figure>
+        </div>
+        <div className="min-w-0">
+        {!s ? <div className="space-y-3"><Skeleton className="h-12" /><Skeleton className="h-40" /></div> : <>
           {me(s) && <p className="mt-4 text-sm">You are signed in as <b>{me(s)!.name}</b>. <Link href="/app/" className={linkCls}>Open the workspace</Link></p>}
-          <Button className="mt-5 w-full" onClick={() => go((x) => signIn(x, x.members.some((m) => m.id === DEMO_USER && m.status === "active") ? DEMO_USER : x.members.find((m) => m.status === "active")!.id))}>Open the one-click demo account</Button>
+          <Button className="mt-3 min-h-14 w-full !text-base" onClick={() => go((x) => signIn(x, x.members.some((m) => m.id === DEMO_USER && m.status === "active") ? DEMO_USER : x.members.find((m) => m.status === "active")!.id))}>Open the one-click demo account</Button>
           <h2 className="mt-7 text-xl">Or try another role</h2>
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {s.members.filter((m) => m.status === "active").map((m) => <li key={m.id}><button type="button" onClick={() => go((x) => signIn(x, m.id))} className="ticket block min-h-11 w-full p-3 pl-5 text-left hover:bg-muted"><span className="block break-words font-semibold">{m.name}</span><span className="block text-xs text-muted-foreground">{ROLE_LABEL[m.role]}</span></button></li>)}
@@ -41,6 +48,7 @@ export default function SignIn() {
             </form>
           </Card>
         </>}
+        </div>
       </div>
     </SiteShell>
   );

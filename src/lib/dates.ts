@@ -29,6 +29,9 @@ export function formatDate(iso: string): string {
   return `${WEEKDAYS[d.getUTCDay()].slice(0, 3).replace(/^./, (c) => c.toUpperCase())} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3).replace(/^./, (c) => c.toUpperCase())} ${d.getUTCFullYear()}`;
 }
 
+/** "Thu 3 Dec" */
+export const shortDate = (iso: string) => formatDate(iso).replace(/ \d{4}$/, "");
+
 const VAGUE = /\b(soon|asap|as soon as (?:possible|you can)|shortly|when (?:you|we) (?:can|get a chance)|at some point|sometime|some time|in a bit|in due course|before long|later on|eventually|next week sometime)\b/i;
 
 /** Find a due phrase in one sentence. */

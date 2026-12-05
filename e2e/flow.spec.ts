@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { card, item, signIn, tab } from "./helpers";
+import { card, item, signIn, tab, pickDue } from "./helpers";
 
 test("read a meeting, make the calls, approve, export and share", async ({ page }) => {
   await signIn(page);
@@ -13,7 +13,7 @@ test("read a meeting, make the calls, approve, export and share", async ({ page 
   await expect(page.locator(".line-sel")).toHaveCount(1);
 
   const vague = item(page, /penalty clause/);
-  await vague.getByLabel("Due", { exact: true }).fill("2026-12-09");
+  await pickDue(page, vague, "9 Dec 2026");
   await expect(vague.getByText("set by a person")).toBeVisible();
 
   await tab(page, /^Emails/).click();

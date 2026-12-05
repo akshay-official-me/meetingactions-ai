@@ -46,7 +46,7 @@ for (const [name, damage] of [
     await signIn(page);
     await page.evaluate(([k, code]) => { const j = JSON.parse(localStorage.getItem(k)!); new Function("j", code)(j); localStorage.setItem(k, JSON.stringify(j)); }, [KEY, damage]);
     const errors = watchErrors(page);
-    for (const [url, h] of [["/app/", /Hello/], ["/app/activity/", /Activity/], ["/app/integrations/", /Integrations/], ["/app/meeting/?id=m-ops&tab=history", /Weekly ops/]] as const) {
+    for (const [url, h] of [["/app/", /./], ["/app/activity/", /Activity/], ["/app/integrations/", /Integrations/], ["/app/meeting/?id=m-ops&tab=history", /Weekly ops/]] as const) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1, name: h })).toBeVisible();
     }

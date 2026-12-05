@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signIn, watchErrors } from "./helpers";
 
 const PAGES: [string, RegExp][] = [
-  ["/app/", /Hello/], ["/app/meetings/", /^Meetings$/], ["/app/new/", /New meeting/], ["/app/meeting/?id=m-ops", /Weekly ops sync/], ["/app/actions/", /^Actions$/],
+  ["/app/", /Weekly ops sync/], ["/app/meetings/", /^Meetings$/], ["/app/new/", /New meeting/], ["/app/meeting/?id=m-ops", /Weekly ops sync/], ["/app/actions/", /^Actions$/],
   ["/app/approvals/", /Approvals/], ["/app/analytics/", /Analytics/], ["/app/activity/", /Activity/], ["/app/team/", /Team/], ["/app/integrations/", /Integrations/],
   ["/app/billing/", /Usage/], ["/app/settings/", /Settings/],
 ];
@@ -27,5 +27,5 @@ test("signed-out visitors are sent to sign-in, and a new profile can sign up", a
   await page.getByLabel("Your name").fill("Sam Lee");
   await page.getByLabel(/^Email/).fill("sam@example.com");
   await page.getByRole("button", { name: "Sign up and start" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Hello, Sam" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Account menu for Sam/ })).toBeVisible();
 });
