@@ -11,7 +11,7 @@ const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric",
 const addMonths = (t: number, n: number) => { const d = new Date(t); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0)).getUTCDate(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, Math.min(d.getUTCDate(), last)); };
 
 /** A date as people say it ("Thu 3 Dec"), with a calendar that only ever produces one whole, believable day. */
-export function DatePicker({ value, onCommit, label, from, disabled, empty = "Pick a date", className, clearable, id }: { value: string; onCommit: (v: string) => void; label: string; from?: string; disabled?: boolean; empty?: string; className?: string; clearable?: boolean; id?: string }) {
+export function DatePicker({ value, onCommit, label, from, disabled, empty = "Pick a date", className, clearable, id, "aria-describedby": describedBy }: { value: string; onCommit: (v: string) => void; label: string; from?: string; disabled?: boolean; empty?: string; className?: string; clearable?: boolean; id?: string; "aria-describedby"?: string }) {
   const [open, setOpen] = useState(false);
   const anchor = value || from || SAMPLE_DATE;
   const [cursor, setCursor] = useState(() => parseIso(anchor));
@@ -35,7 +35,7 @@ export function DatePicker({ value, onCommit, label, from, disabled, empty = "Pi
   const nav = "inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted";
   return (
     <>
-      <button type="button" id={id} disabled={disabled} onClick={show} aria-haspopup="dialog" aria-label={`${label}: ${value ? formatDate(value) : "not set"}`} data-date={value}
+      <button type="button" id={id} disabled={disabled} onClick={show} aria-haspopup="dialog" aria-describedby={describedBy} aria-label={`${label}: ${value ? formatDate(value) : "not set"}`} data-date={value}
         className={cn("inline-flex min-h-11 min-w-11 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60", value ? "border-border bg-paper hover:border-foreground/60" : "border-dashed border-amber bg-amber/10 text-amber", className)}>
         <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="2" y="3" width="12" height="11" rx="2.5" /><path d="M2 6.500h12M5.500 1.500v3M10.500 1.500v3" /></svg>
         {value ? shortDate(value) : empty}

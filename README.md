@@ -59,7 +59,7 @@ npm run e2e        # Chromium and Firefox
 ```
 
 ## Quality gates (2 Dec 2026)
-Lint clean. 99 unit tests. Build OK. 44 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`qa-*` files show the earlier version).
+Lint clean. 100 unit tests. Build OK. 46 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`redesign-*` files show the current design; `qa-*` and numbered files show earlier versions).
 
 ## Not verified
 - Bring-your-own-key against a real provider (mocked in tests).

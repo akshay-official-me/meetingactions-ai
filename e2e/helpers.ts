@@ -19,4 +19,9 @@ export async function pickDue(page: Page, row: Locator, day: string) {
   await row.getByRole("button", { name: /^Due date:/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: new RegExp("^\\w{3} " + day + "$") }).click();
 }
+/** Chooses a meeting date in the calendar that opens from the "Meeting date" button. */
+export async function pickMeetingDate(page: Page, day: string) {
+  await page.getByRole("button", { name: /^Meeting date:/ }).click();
+  await page.getByRole("dialog", { name: "Meeting date" }).getByRole("button", { name: new RegExp("^\\w{3} " + day + "$") }).click();
+}
 export const tab = (page: Page, name: RegExp) => page.getByRole("navigation", { name: "Meeting sections" }).getByRole("link", { name });

@@ -127,7 +127,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
           <Field label="Title"><input value={details.title} maxLength={120} onChange={(e) => setDetails({ ...details, title: e.target.value })} className={fieldCls} /></Field>
           <Field label="Series"><input value={details.series} maxLength={80} list="series-e" onChange={(e) => setDetails({ ...details, series: e.target.value })} className={fieldCls} /></Field>
           <datalist id="series-e">{seriesList(s).map((x) => <option key={x} value={x} />)}</datalist>
-          <Field label="Date" hint="Dates already read stay as they are. Read the transcript again to recalculate them."><input type="date" value={details.date} onChange={(e) => setDetails({ ...details, date: e.target.value })} className={fieldCls} /></Field>
+          <Field label="Date" hint="Dates already read stay as they are. Read the transcript again to recalculate them."><DatePicker label="Meeting date" value={details.date} onCommit={(v) => setDetails({ ...details, date: v })} className="w-full !rounded-lg" /></Field>
           <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setDialog("")}>Cancel</Button><Button type="submit">Save details</Button></div>
         </form>
       </Dialog>

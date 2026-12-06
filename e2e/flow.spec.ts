@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { card, item, signIn, tab, pickDue } from "./helpers";
+import { card, item, signIn, tab, pickDue, pickMeetingDate } from "./helpers";
 
 test("read a meeting, make the calls, approve, export and share", async ({ page }) => {
   await signIn(page);
@@ -75,7 +75,8 @@ test("an AI reading streams, cites checked quotes, and a failure can be retried"
   });
   await signIn(page);
   await page.goto("/app/new/");
-  await page.getByLabel("Meeting date").fill("2026-12-01");
+  await pickMeetingDate(page, "1 Dec 2026");
+  await expect(page.getByRole("button", { name: "Meeting date: Tue 1 Dec 2026" })).toBeVisible();
   await page.getByRole("textbox", { name: "Transcript", exact: true }).fill("Priya Nair: Marcus, can you send the revised rota by Thursday?\nMarcus Webb: Sure, I'll do that.");
   await page.getByRole("radio", { name: "My own AI key" }).click();
   await page.getByLabel("API key").fill("sk-test-not-real");

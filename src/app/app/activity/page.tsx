@@ -1,13 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { meetingHref } from "@/components/app/parts";
+import { Avatar, meetingHref } from "@/components/app/parts";
 import { useWorkspace } from "@/components/app/workspace";
-import { Button, Card, Empty, Field, fieldCls, linkCls, PageHeader } from "@/components/kit/ui";
+import { Button, Empty, Field, fieldCls, linkCls, PageHeader } from "@/components/kit/ui";
 import { formatDate } from "@/lib/dates";
 import { download } from "@/lib/download";
 import { csvCell } from "@/lib/export";
 
+/** Entries arrive newest first; consecutive ones from the same day share a heading. */
+function days<T extends { at: string }>(list: T[]) {
+  const out: [string, T[]][] = [];
+  for (const x of list) { const d = x.at.slice(0, 10); const last = out[out.length - 1]; if (last?.[0] === d) last[1].push(x); else out.push([d, [x]]); }
+  return out;
+}
 export default function Activity() {
   const { s } = useWorkspace();
   const [q, setQ] = useState("");
@@ -29,9 +35,26 @@ export default function Activity() {
       </div>
       <p className="mt-3 font-mono text-xs text-muted-foreground" role="status">{rows.length} entries</p>
       {rows.length === 0 ? <div className="mt-2"><Empty title="Nothing matches" body="Try other words or clear the filters." action={<Button variant="outline" onClick={clear}>Clear filters</Button>} /></div> : (
-        <ol className="mt-2 space-y-2">
-          {rows.slice(0, n).map((a) => <li key={a.id}><Card><p className="break-words text-sm">{a.detail}</p><p className="font-mono text-[11px] text-muted-foreground">{formatDate(a.at.slice(0, 10))} {a.at.slice(11, 16)} UTC · {a.actor} · {a.type}</p>{title(a.meeting) && <Link href={meetingHref(a.meeting, "history")} className={`${linkCls} text-xs`}>{title(a.meeting)}</Link>}</Card></li>)}
-        </ol>
+        <div className="mt-3 space-y-6">
+          {days(rows.slice(0, n)).map(([day, list]) => (
+            <section key={day} className="grid gap-2 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6">
+              <h2 className="font-display text-lg font-semibold lg:sticky lg:top-24 lg:self-start lg:pt-3">{formatDate(day)}</h2>
+              <ol className="sheet divide-y divide-border">
+                {list.map((a) => (
+                  <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-4 py-3 sm:grid-cols-[3.5rem_auto_minmax(0,1fr)]">
+                    <time dateTime={a.at} className="hidden pt-1 font-mono text-xs text-muted-foreground sm:block">{a.at.slice(11, 16)}</time>
+                    <Avatar name={a.actor} size={28} />
+                    <div className="min-w-0">
+                      <p className="break-words text-sm leading-snug">{a.detail}</p>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{a.actor} · {a.type}<span className="sm:hidden"> · {a.at.slice(11, 16)}</span> · UTC</p>
+                      {title(a.meeting) && <Link href={meetingHref(a.meeting, "history")} className={`${linkCls} -mb-2.5 -mt-1.5 text-xs`}>{title(a.meeting)}</Link>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
       )}
       {rows.length > n && <Button variant="outline" className="mt-3" onClick={() => setN(n + 40)}>Show more</Button>}
     </>

@@ -1,4 +1,5 @@
 "use client";
+import { DatePicker } from "@/components/app/date-picker";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { meetingHref, RoleNote } from "@/components/app/parts";
@@ -53,7 +54,7 @@ export default function NewMeeting() {
         <Card>
           <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
             <Field label="Meeting name"><input disabled={locked} value={c.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} placeholder="Weekly ops sync" className={fieldCls} /></Field>
-            <Field label="Meeting date"><input disabled={locked} type="date" value={c.date} onChange={(e) => set({ date: e.target.value })} className={fieldCls} /></Field>
+            <Field label="Meeting date"><DatePicker label="Meeting date" disabled={locked} value={c.date} onCommit={(v) => set({ date: v })} className="w-full !rounded-lg" /></Field>
           </div>
           <Field label="Series (optional)" hint="Meetings in one series show what is still open from last time." className="mt-3">
             <input disabled={locked} value={c.series} maxLength={80} list="series" onChange={(e) => set({ series: e.target.value })} className={fieldCls} /></Field>
