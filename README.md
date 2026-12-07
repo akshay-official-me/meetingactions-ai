@@ -60,14 +60,14 @@ npm run e2e        # Chromium and Firefox
 ```
 
 ## Quality gates (7 Dec 2026)
-Lint clean. 100 unit tests. Build OK. 46 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`redesign-*` files show the current design; `qa-*` and numbered files show earlier versions).
+Lint clean. 100 unit tests. Build OK. 50 browser tests pass under the live security headers, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`redesign-*` files show the current design; `qa-*` and numbered files show earlier versions).
 
 ## Not verified
 - Bring-your-own-key against a real provider (mocked in tests).
 - Safari/WebKit, screen readers, a real phone, paper or saved-PDF layout (print is checked by browser emulation).
 - Lighthouse on signed-in pages, and on the landing page since its 7 Dec 2026 rebuild (the 2 Dec scores were for the old page).
 - An independent QA re-test of the three low-severity fixes made after the `d674262` pass in `QA.md`.
-- The landing-page hydration error is intermittent: re-check with `node scripts/hydration-check.mjs <url> 600 24`.
+- An intermittent landing-page hydration error was seen on 2 Dec 2026. Saved dark mode now survives a forced re-render, but the original error is hard to reproduce: re-check with `node scripts/hydration-check.mjs <url> 600 24`.
 - The rule-based reader covers common wording only.
 
 Built by Akshay Kumar, available for freelance work.

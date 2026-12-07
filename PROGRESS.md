@@ -18,7 +18,7 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 - Share link holds the summary in the URL hash; no server.
 
 ## Gotchas
-- e2e uses port 4540. `serve` ignores `_headers`.
+- e2e serves out/ on port 4540 with the real public/_headers (e2e/serve.mjs): no eval/new Function. Theme script stays at the top of <body>; ThemeKeeper restores dark after a re-render.
 - No python3 here. CI installs chromium and firefox. Fonts: Funnel Display/Sans, Petrona, Azeret Mono.
 
 ## Redesign (6 Dec) and QA fix round 1 (7 Dec 2026)
@@ -26,5 +26,5 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 - Meeting/desk: pinned self-scrolling transcript, one-line action rows, one open at a time, one SVG thread (record.tsx, item-card.tsx).
 - Analytics: one colour per status everywhere (done green, on track ink, due soon grey, your call amber, overdue pink).
 - Landing follows a meeting (src/components/landing/): play it, the table, the drafts, any other business.
-- Tests: 100 unit, 46 e2e (4 skipped). Shots: docs/design-review/redesign-*.png.
+- Tests: 100 unit, 50 e2e (4 skipped). Shots: docs/design-review/redesign-*.png.
 - e2e helpers: openItem(row) before editing a card; pickDue / pickMeetingDate drive the calendar.

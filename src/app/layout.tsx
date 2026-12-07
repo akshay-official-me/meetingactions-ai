@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Azeret_Mono, Funnel_Display, Funnel_Sans, Petrona } from "next/font/google";
-import { themeInitScript } from "@/components/kit/theme-toggle";
+import { ThemeKeeper, themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
 // next/font fetches these free fonts at build time and self-hosts them: no CDN request at runtime.
@@ -19,8 +19,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${record.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* Keep this in <body>: a hand-written <head> here can make React hydrate <body> from inside <head> on some loads. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <ThemeKeeper />
+        {children}
+      </body>
     </html>
   );
 }
