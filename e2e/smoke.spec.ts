@@ -10,7 +10,7 @@ const PAGES: [string, RegExp][] = [
 test("landing, sign-in and every page load without errors", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("line that said it");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Who is doing what");
   await page.getByRole("link", { name: "Open the demo workspace" }).click();
   await expect(page).toHaveURL(/signin/);
   await signIn(page);
