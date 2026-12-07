@@ -21,11 +21,11 @@ export function Drafts({ rows, showMeeting }: { rows: QueuedDraft[]; showMeeting
           const on = x === open, [state, dot] = STATE[x.d.status];
           return (
             <button key={keyOf(x)} type="button" aria-pressed={on} onClick={() => setPicked(keyOf(x))}
-              className={cn("flex min-h-16 w-52 shrink-0 items-center gap-3 rounded-2xl border px-3 py-2 text-left lg:w-full", on ? "border-foreground/60 bg-paper shadow-[var(--lift)]" : "border-border hover:bg-card lg:border-transparent")}>
+              className={cn("flex min-h-16 w-60 shrink-0 items-center gap-3 rounded-2xl border px-3 py-2 text-left lg:w-full", on ? "border-foreground/60 bg-paper shadow-[var(--lift)]" : "border-border hover:bg-card lg:border-transparent")}>
               <Avatar name={x.d.owner} size={34} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{x.d.owner}</span>
-                <span className="block truncate text-xs text-muted-foreground">{showMeeting ? `${shortDate(x.m.date)} · ${x.m.title}` : `${x.d.itemIds.length} action${x.d.itemIds.length === 1 ? "" : "s"}`}</span>
+                <span className="block break-words text-sm font-semibold leading-snug">{x.d.owner}</span>
+                <span className="block break-words text-xs leading-snug text-muted-foreground">{showMeeting ? `${shortDate(x.m.date)} · ${x.m.title}` : `${x.d.itemIds.length} action${x.d.itemIds.length === 1 ? "" : "s"}`}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground"><i aria-hidden className={cn("h-2 w-2 rounded-full", x.d.blockers.length ? "bg-marker" : dot)} />{x.d.blockers.length ? "Blocked" : state}</span>
               </span>
             </button>

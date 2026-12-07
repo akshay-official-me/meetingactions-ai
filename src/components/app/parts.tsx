@@ -17,7 +17,7 @@ export function callLabel(it?: Item) {
   return f.has("owner") && f.has("due") ? "Owner and date unclear" : f.has("owner") ? "Owner unclear" : f.has("due") ? "Date unclear" : "Needs a call";
 }
 export function StatusChip({ status, due, item }: { status: ItemStatus; due?: string | null; item?: Item }) {
-  const tone = status === "done" ? "ok" : status === "overdue" ? "marker" : status === "needs a call" || status === "due soon" ? "amber" : "plain";
+  const tone = status === "done" ? "ok" : status === "overdue" ? "marker" : status === "needs a call" ? "amber" : "plain";
   const label = { "needs a call": callLabel(item), overdue: "Overdue", "due soon": "Due soon", open: "Open", done: "Done" }[status];
   return <Chip tone={tone}>{label}{due ? ` · ${shortDate(due)}` : ""}</Chip>;
 }

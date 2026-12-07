@@ -75,7 +75,9 @@ export function DraftCard({ m, d, showMeeting, hidden }: { m: Meeting; d: Draft;
               </div>
             )}
             <label htmlFor={`s-${id}`} className="kicker mt-3 block">Subject</label>
-            <input id={`s-${id}`} readOnly={!canEdit} value={d.subject} onChange={(e) => edit({ subject: e.target.value })} className={`${line} min-h-11 truncate font-display text-lg font-semibold tracking-tight`} />
+            <div className="autogrow font-display text-lg font-semibold tracking-tight print:hidden" data-value={d.subject}>
+              <textarea id={`s-${id}`} rows={1} readOnly={!canEdit} value={d.subject} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} onChange={(e) => edit({ subject: e.target.value.replace(/[\r\n]+/g, " ") })} className={line} />
+            </div>
             <p className="hidden break-words text-sm font-semibold print:block">{d.subject}</p>
             <label htmlFor={`b-${id}`} className="kicker mt-4 block">Message</label>
             <LongText id={`b-${id}`} printId="print-body" readOnly={!canEdit} value={d.body} limit={MAX_BODY} onValue={(body) => edit({ body })} rows={rows} aria-describedby={`c-${id}`} className="letter-body mt-1 block w-full resize-y rounded-lg border border-transparent bg-transparent px-2 py-1 -mx-2 !w-[calc(100%+1rem)] hover:border-border focus:border-border" />

@@ -56,10 +56,10 @@ export default function Actions() {
       {canEdit ? <label className="flex h-11 w-9 items-center justify-center"><input type="checkbox" className="h-5 w-5 accent-[var(--foreground)]" checked={sel.includes(r.key)} onChange={(e) => setSel(e.target.checked ? [...sel, r.key] : sel.filter((x) => x !== r.key))} /><span className="sr-only">Select {r.it.text}</span></label> : <span />}
       <div className="min-w-0">
         <Link href={meetingHref(r.m.id, "actions", r.it.id)} className={cn(linkCls, "break-words font-display text-[1.02rem] leading-snug", r.it.done && "text-muted-foreground line-through")}>{r.it.text}</Link>
-        <p className="truncate text-xs text-muted-foreground">{r.m.title} · line {r.it.evidence[0].line}</p>
+        <p className="break-words text-xs text-muted-foreground">{r.m.title} · line {r.it.evidence[0].line}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs md:hidden"><Avatar name={r.it.owner} size={22} />{r.it.owner ?? "No owner"}<StatusChip status={r.status} due={r.it.due} item={r.it} /></p>
       </div>
-      <p className="hidden min-w-0 items-center gap-2 text-sm md:flex"><Avatar name={r.it.owner} /><span className={cn("truncate", !r.it.owner && "text-amber")}>{r.it.owner ?? "No owner"}</span></p>
+      <p className="hidden min-w-0 items-center gap-2 text-sm md:flex"><Avatar name={r.it.owner} /><span className={cn("min-w-0 break-words", !r.it.owner && "text-amber")}>{r.it.owner ?? "No owner"}</span></p>
       <p className="hidden flex-col items-start gap-1 md:flex"><span className="text-sm font-medium tabular-nums">{r.it.due ? shortDate(r.it.due) : "No date"}</span>{r.status !== "open" && <StatusChip status={r.status} item={r.it} />}</p>
       {canEdit ? <button type="button" aria-label={`${r.it.done ? "Reopen" : "Mark done"}: ${r.it.text}`} onClick={() => act((x) => setDone(x, { m: r.m.id, i: r.it.id }, !r.it.done), r.it.done ? "Reopened" : "Marked done", true)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted"><span aria-hidden className={cn("flex h-7 w-7 items-center justify-center rounded-full border-2", r.it.done ? "border-ok bg-ok text-background" : "border-foreground/30 text-foreground/30")}><IconCheck width={15} height={15} strokeWidth={2.6} /></span></button> : <span />}
     </li>

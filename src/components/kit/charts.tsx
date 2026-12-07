@@ -1,5 +1,5 @@
 import Link from "next/link";
-/** Small dependency-free charts drawn from app data. Ink for done, marker pink for what is open, hatched amber for overdue. */
+/** Small dependency-free charts drawn from app data. The page passes each series its colour, so a colour keeps one meaning. */
 export function Fig({ title, note, children, table }: { title: string; note?: string; children: React.ReactNode; table?: { head: string[]; rows: (string | number)[][] } }) {
   return (
     <figure className="ticket min-w-0 p-4 pl-5">
@@ -19,21 +19,23 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
     </figure>
   );
 }
-const FILL = ["var(--foreground)", "var(--marker)", "repeating-linear-gradient(135deg, var(--amber) 0 4px, transparent 4px 7px)"];
-export function Legend({ names }: { names: string[] }) {
-  return <ul className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">{names.map((n, i) => <li key={n} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm border border-foreground/20" style={{ background: FILL[i] }} />{n}</li>)}</ul>;
+export type Series = { name: string; fill: string };
+export function Legend({ series }: { series: Series[] }) {
+  return <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">{series.map((x) => <li key={x.name} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm" style={{ background: x.fill }} />{x.name}</li>)}</ul>;
 }
-/** Horizontal stacked bars. Each row's parts follow the legend order; the total is printed at the end. */
-export function Bars({ rows, label }: { rows: { label: string; parts: number[] }[]; label: string }) {
+/** Horizontal stacked bars. Each row's parts follow the series order; the total is printed at the end. Labels wrap in full. */
+export function Bars({ rows, series, label, stacked }: { rows: { label: string; sub?: string; parts: number[] }[]; series: Series[]; label: string; stacked?: boolean }) {
   const sum = (p: number[]) => p.reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...rows.map((r) => sum(r.parts)));
   return (
-    <ul aria-label={label} className="space-y-2.5">
+    <ul aria-label={label} className={stacked ? "space-y-3.5" : "space-y-2.5"}>
       {rows.map((r, k) => (
-        <li key={k} className="grid grid-cols-[minmax(0,7rem)_1fr_2rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_2rem]">
-          <span className="truncate" title={r.label}>{r.label}</span>
-          <span className="flex h-3.5" aria-hidden>{r.parts.map((n, i) => n > 0 && <span key={i} className="sweep block h-3.5 first:rounded-l-sm last:rounded-r-sm" style={{ width: `${(n / max) * 100}%`, background: FILL[i] }} />)}</span>
-          <span className="text-right font-mono text-xs font-semibold">{sum(r.parts)}<span className="sr-only">: {r.parts.join(", ")}</span></span>
+        <li key={k} className={stacked ? "grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-x-3 gap-y-1 text-sm" : "grid grid-cols-[minmax(0,7rem)_1fr_2rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_2rem]"}>
+          <span className={stacked ? "col-span-2 flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 leading-snug" : "min-w-0 break-words leading-snug"}><span className="min-w-0 break-words">{r.label}</span>{r.sub && <span className="font-mono text-[11px] text-muted-foreground">{r.sub}</span>}</span>
+          <span className="flex h-3.5 min-w-0" aria-hidden>
+            <span className="sweep flex h-3.5 gap-px overflow-hidden rounded-sm" style={{ width: `${(sum(r.parts) / max) * 100}%` }}>{r.parts.map((n, i) => n > 0 && <span key={i} className="block h-3.5" style={{ flex: `${n} 1 0`, background: series[i].fill }} />)}</span>
+          </span>
+          <span className="text-right font-mono text-xs font-semibold">{sum(r.parts)}<span className="sr-only">: {r.parts.map((n, i) => `${n} ${series[i].name.toLowerCase()}`).join(", ")}</span></span>
         </li>
       ))}
     </ul>
@@ -49,6 +51,6 @@ export function Stat({ label, value, sub, href }: { label: string; value: string
     </div>
   );
 }
-export function Meter({ value, max, label }: { value: number; max: number; label: string }) {
-  return <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-foreground" style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div>;
+export function Meter({ value, max, label, done }: { value: number; max: number; label: string; done?: boolean }) {
+  return <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} className="h-2.5 overflow-hidden rounded-full bg-muted"><div className={done ? "h-full bg-ok" : "h-full bg-foreground"} style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div>;
 }
