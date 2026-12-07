@@ -3,11 +3,11 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 
 ## Done (2 Dec 2026)
 - Multi-page upgrade (PRODUCT-UPGRADE Step 2): landing, demo sign-in, library, tracker, approvals, analytics, admin pages, share view.
-- Data layer in src/lib (db, actions, derive, seed, share, export); storage key meetingactions:v2.
-- Guard tests for the past defects (tests/guards.test.ts, e2e/guards.spec.ts).
+- Data layer in src/lib (db, actions, derive, seed, share, export); storage key meetingactions:v2. Guard tests (tests/guards.test.ts, e2e/guards.spec.ts).
 - research/COMPETITORS.md; screenshots in docs/design-review/ (1-5; qa-* are old).
 
 ## Next
+- QA re-score of fix round 1.
 - QA 2 Dec: PASS on d674262 (QA.md). Its 3 lows are fixed (short-field paste refusal, per-field change stamp for undo, README); not yet re-tested by QA.
 - Live BYOK with a real key (only mocked so far).
 
@@ -19,12 +19,12 @@ Identity "Marker": fog/ink neutrals, pink highlighter marks evidence. Distinct f
 
 ## Gotchas
 - e2e uses port 4540. `serve` ignores `_headers`.
-- No python3 here. CI installs chromium and firefox.
+- No python3 here. CI installs chromium and firefox. Fonts: Funnel Display/Sans, Petrona, Azeret Mono.
 
-## Redesign (6 Dec 2026, done)
-- Brief: _qa/DESIGN-AUDIT-2026-12-06.md. Top tabs, no sidebar; meeting view = transcript beside actions with SVG connectors (src/components/app/record.tsx).
-- Styled date picker "Thu 3 Dec" everywhere (date-picker.tsx); chips "Owner unclear"/"Date unclear"; approvals = list + one open letter.
-- New landing with a live exhibit (src/components/exhibit.tsx); Team and Activity as sheets/timeline. Fonts: Funnel Display/Sans, Petrona, Azeret Mono.
-- 360px pages: meeting 7818px to ~4585px, approvals 12732px to ~1931px.
-- Tests: 100 unit, 46 e2e (4 skipped), all green. Shots: docs/design-review/redesign-*.png.
-- e2e helpers pickDue / pickMeetingDate drive the calendar dialog.
+## Redesign (6 Dec) and QA fix round 1 (7 Dec 2026)
+- Brief: _qa/DESIGN-AUDIT-2026-12-06.md; QA list: _qa/DESIGN-REVIEW-redesign.md (3bbabae scored 7.5).
+- Meeting/desk: pinned self-scrolling transcript, one-line action rows, one open at a time, one SVG thread (record.tsx, item-card.tsx).
+- Analytics: one colour per status everywhere (done green, on track ink, due soon grey, your call amber, overdue pink).
+- Landing follows a meeting (src/components/landing/): play it, the table, the drafts, any other business.
+- Tests: 100 unit, 46 e2e (4 skipped). Shots: docs/design-review/redesign-*.png.
+- e2e helpers: openItem(row) before editing a card; pickDue / pickMeetingDate drive the calendar.

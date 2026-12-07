@@ -11,7 +11,8 @@ Live: https://meetingactions-ai.pages.dev (one click opens a sample workspace; n
 Built for an ops lead who leaves a weekly sync with a dozen "I'll look into it" lines and no record of who owes what. Competitor notes: `research/COMPETITORS.md`.
 
 ## What it does
-- **Landing, demo sign-in, first-run checklist.** Sample workspace for a fictional company, Calder & Finch Logistics (labelled sample).
+- **A landing page that is a meeting.** Play nine minutes of sample talk, watch the minutes being written, answer "who?" and "which day?", move work between chairs and approve a follow-up.
+- **Demo sign-in and first-run checklist.** Sample workspace for a fictional company, Calder & Finch Logistics (labelled sample).
 - **Reading with evidence.** Each item cites a transcript line and quote, with a strength label. Items whose quote is not in the cited line are dropped.
 - **Flags instead of guesses.** Vague owners and dates ("someone should", "next week") stay open until a person picks.
 - **Meeting library.** Search, filters, sort, star, archive, bulk actions. Open items carry over across a series.
@@ -58,13 +59,13 @@ npm run lint && npm test && npm run build
 npm run e2e        # Chromium and Firefox
 ```
 
-## Quality gates (2 Dec 2026)
+## Quality gates (7 Dec 2026)
 Lint clean. 100 unit tests. Build OK. 46 browser tests pass, 4 skipped (the axe audit runs in Chromium only). The audit covers axe, 44px targets and sideways scroll at 360 and 1280, light and dark. `npm audit`: 0 vulnerabilities. Screenshots in `docs/design-review/` (`redesign-*` files show the current design; `qa-*` and numbered files show earlier versions).
 
 ## Not verified
 - Bring-your-own-key against a real provider (mocked in tests).
 - Safari/WebKit, screen readers, a real phone, paper or saved-PDF layout (print is checked by browser emulation).
-- Lighthouse on signed-in pages (the landing page was measured in QA on 2 Dec 2026: performance 91-94, the other three scores 100).
+- Lighthouse on signed-in pages, and on the landing page since its 7 Dec 2026 rebuild (the 2 Dec scores were for the old page).
 - An independent QA re-test of the three low-severity fixes made after the `d674262` pass in `QA.md`.
 - The landing-page hydration error is intermittent: re-check with `node scripts/hydration-check.mjs <url> 600 24`.
 - The rule-based reader covers common wording only.
