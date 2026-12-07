@@ -1,10 +1,11 @@
 // Browser checks for the QA round of 2 Dec 2026.
 import { expect, test, type Page } from "@playwright/test";
-import { card, item, signIn, tab, watchErrors } from "./helpers";
+import { card, item, openItem, signIn, tab, watchErrors } from "./helpers";
 
 const KEY = "meetingactions:v2";
 const edit = async (page: Page, text: string) => {
   const it = page.locator("li[id^='it-']").first();
+  await openItem(it);
   await it.getByRole("button", { name: "Edit wording" }).click();
   await page.getByLabel("Task wording").fill(text);
   await it.getByRole("button", { name: "Done editing" }).click();
@@ -24,6 +25,7 @@ test("an older undo keeps newer wording and owner safe from Read again", async (
   await page.reload();
   const id = await item(page, /Publish the rota/).getAttribute("id");
   const row = page.locator(`#${id}`);
+  await openItem(row);
   await row.getByLabel("Owner").selectOption("Priya Nair");
   await row.getByLabel("Owner").selectOption("Marcus Webb");
   await undo.first().click();

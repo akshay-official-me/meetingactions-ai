@@ -87,22 +87,24 @@ h1 { font-weight: 750; } h2, h3 { font-weight: 650; }
 .ln-no { text-align: right; padding-right: 0.65rem; font-family: var(--font-mono); font-size: 0.65rem; line-height: 1.9; color: var(--muted-foreground); user-select: none; }
 .ln-text { font-family: var(--font-record); font-size: 1.04rem; line-height: 1.5; }
 .ln-ev .ln-text > span { background-image: linear-gradient(transparent 12%, color-mix(in oklab, var(--marker) 17%, transparent) 12% 92%, transparent 92%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.15em; }
-@media screen and (min-width: 1024px) { .record .ln-ev { padding-block: 0.95rem; } }
 .ln-hot { background: color-mix(in oklab, var(--marker) 7%, transparent); }
 .line-sel { background: color-mix(in oklab, var(--marker) 13%, transparent); box-shadow: inset 4px 0 0 var(--marker); }
 .line-sel .ln-text > span { background-image: linear-gradient(transparent 8%, color-mix(in oklab, var(--marker) 38%, transparent) 8% 94%, transparent 94%); }
 .ln-ev .ln-text > span.sweep-in { animation: ink 700ms cubic-bezier(.3,.7,.2,1) both; background-repeat: no-repeat; }
 @keyframes ink { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
-/* Margin notes: on wide screens each slip sits beside the line that produced it, joined by a drawn thread. */
+/* The record: on wide screens the transcript is pinned and scrolls on its own, so the open item's line is always beside it. */
 .record { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .record-only-wide { display: none; }
 @media (min-width: 1024px) {
-  .record { grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); column-gap: 4rem; align-items: start; }
-  .record-only-wide { display: block; }
-  .record[data-placed] .slips { position: relative; }
-  .record[data-placed] .slips > li { position: absolute; inset: 0 0 auto 0; transition: transform 260ms cubic-bezier(.2,.7,.2,1); }
+  .record { grid-template-columns: minmax(0, 1fr) minmax(0, 31rem); column-gap: 3rem; align-items: start; }
+  .record-only-wide { display: block; position: sticky; top: 4.75rem; }
+  .record-only-wide > .sheet { max-height: calc(100dvh - 5.5rem); overflow-y: auto; scrollbar-width: thin; }
 }
+/* A one-line field that wraps instead of cutting long text off. */
+.autogrow { display: grid; }
+.autogrow::after { content: attr(data-value) " "; visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere; grid-area: 1 / 1; padding: 0.6rem 0; line-height: 1.35; border-bottom: 1px solid transparent; }
+.autogrow > textarea { grid-area: 1 / 1; resize: none; overflow: hidden; min-height: 2.75rem; padding-block: 0.6rem; line-height: 1.35; }
 .thread { fill: none; stroke: var(--marker); stroke-width: 1.5; opacity: .5; transition: opacity 180ms, stroke-width 180ms; stroke-linecap: round; }
 .thread-new { stroke-dasharray: 1; animation: thread 700ms 220ms cubic-bezier(.4,0,.2,1) both; }
 .thread-call { stroke: var(--amber); stroke-dasharray: 5 5; opacity: .85; }
@@ -154,9 +156,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--signal); width
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .no-print, header, aside, nav { display: none !important; }
   .record { display: block !important; }
-  .record-only-wide { display: block !important; margin-top: 1rem; }
-  .record .slips { height: auto !important; }
-  .record .slips > li { position: static !important; transform: none !important; margin-bottom: .75rem; }
+  .record-only-wide { display: block !important; position: static !important; margin-top: 1rem; }
+  .autogrow::after { display: none; }
   .threads { display: none !important; }
   .print-show { display: block !important; }
   .ln-text > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

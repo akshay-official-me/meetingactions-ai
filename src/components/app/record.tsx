@@ -6,106 +6,103 @@ import { openAmbiguities, type Item } from "@/lib/types";
 import { TranscriptView } from "./transcript-view";
 
 export type Sel = { id: string; line: number; tick: number } | null;
-type Path = { id: string; d: string; kind: "" | "thread-call" | "thread-done" };
-type Layout = { y: Record<string, number>; height: number; paths: Path[]; width: number; total: number } | null;
-const GAP = 12;
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/** Places each slip level with its line, then pushes neighbours apart. The selected slip gets its exact spot. */
-export function place(rows: { want: number; h: number }[], pin: number): number[] {
-  const y = rows.map((r) => r.want);
-  const start = pin >= 0 ? pin : 0;
-  for (let i = start + 1; i < rows.length; i++) y[i] = Math.max(rows[i].want, y[i - 1] + rows[i - 1].h + GAP);
-  for (let i = start - 1; i >= 0; i--) y[i] = Math.min(rows[i].want, y[i + 1] - rows[i].h - GAP);
-  if (rows.length && y[0] < 0) {
-    y[0] = 0;
-    for (let i = 1; i < rows.length; i++) y[i] = Math.max(y[i], y[i - 1] + rows[i - 1].h + GAP);
-  }
-  return y;
-}
+const wide = () => window.matchMedia("(min-width: 1024px)").matches;
+const glide = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 /**
- * The signature layout: the transcript on the left, what was taken from it on the right, each joined to its line.
- * On narrow screens the slips stand alone and each opens its own line in place.
+ * The signature layout: the transcript stays put on the left while a short list of what was taken from it runs
+ * on the right. One item is open at a time, its line is brought into view and a single thread joins the two.
+ * On narrow screens the list stands alone: each row carries its quote, and the open one shows its lines in place.
  */
-export function Record({ lines, items, sel, onSelect, slip, before, after, transcript = true }: {
+export function Record({ lines, items, sel, onSelect, slip, before, after }: {
   lines: Line[]; items: Item[]; sel: Sel; onSelect: (id: string, line: number) => void;
-  slip: (it: Item, n: number, hover: (on: boolean) => void) => ReactNode; before?: ReactNode; after?: ReactNode; transcript?: boolean;
+  slip: (it: Item, n: number, hover: (on: boolean) => void) => ReactNode; before?: ReactNode; after?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const [layout, setLayout] = useState<Layout>(null);
+  const thread = useRef<SVGPathElement>(null);
   const [hover, setHover] = useState<string | null>(null);
   const sorted = [...items].sort((a, b) => a.evidence[0].line - b.evidence[0].line);
-  const key = sorted.map((i) => `${i.id}:${i.evidence[0].line}:${i.done ? 1 : 0}:${openAmbiguities(i).length}`).join("|");
-  const data = useRef({ sorted, sel });
-  useIso(() => { data.current = { sorted, sel }; });
+  const current = sorted.find((i) => i.id === sel?.id);
+  const lineNo = current ? sel!.line || current.evidence[0].line : 0;
 
-  const measure = useCallback(() => {
-    const box = root.current, ul = list.current;
-    if (!box || !ul || !window.matchMedia("(min-width: 1024px)").matches) return setLayout(null);
-    const sheet = box.querySelector<HTMLElement>("[data-sheet]");
-    if (!sheet) return setLayout(null);
-    const { sorted: rows, sel: s } = data.current;
-    const base = box.getBoundingClientRect(), left = sheet.getBoundingClientRect(), right = ul.getBoundingClientRect();
-    const offset = right.top - base.top;
-    const found = rows.map((it) => {
-      const lineNo = s?.id === it.id ? s.line : it.evidence[0].line;
-      const line = sheet.querySelector<HTMLElement>(`[data-line="${lineNo}"]`)?.getBoundingClientRect();
-      const li = ul.querySelector<HTMLElement>(`[data-slip="${it.id}"]`);
-      const mid = line ? line.top - base.top + Math.min(line.height / 2, 30) : offset;
-      return { it, mid, want: Math.max(0, mid - offset - 30), h: li?.offsetHeight ?? 0 };
-    });
-    const y = place(found, found.findIndex((r) => r.it.id === s?.id));
-    const x1 = left.right - base.left - 1, x2 = right.left - base.left, bend = (x2 - x1) * 0.6;
-    const paths: Path[] = found.map((r, i) => {
-      const end = offset + y[i] + 30;
-      return { id: r.it.id, d: `M${x1} ${r.mid}C${x1 + bend} ${r.mid} ${x2 - bend} ${end} ${x2} ${end}`, kind: r.it.done ? "thread-done" : openAmbiguities(r.it).length ? "thread-call" : "" };
-    });
-    const height = found.reduce((a, r, i) => Math.max(a, y[i] + r.h), 0);
-    const next = { y: Object.fromEntries(found.map((r, i) => [r.it.id, Math.round(y[i])])), height, paths, width: base.width, total: Math.max(left.height, offset + height) };
-    setLayout((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+  // The thread is written straight to the DOM: it has to follow two independent scroll positions.
+  const draw = useCallback(() => {
+    const box = root.current, path = thread.current;
+    if (!box || !path) return;
+    const pane = box.querySelector<HTMLElement>("[data-sheet] > .sheet");
+    const card = path.dataset.item ? box.querySelector<HTMLElement>(`[data-slip="${path.dataset.item}"]`) : null;
+    const line = pane?.querySelector<HTMLElement>(`[data-line="${path.dataset.at}"]`);
+    if (!pane || !card || !line || !wide()) return path.setAttribute("d", "");
+    const base = box.getBoundingClientRect(), p = pane.getBoundingClientRect(), l = line.getBoundingClientRect(), c = card.getBoundingClientRect();
+    const y1 = Math.min(Math.max(l.top + Math.min(l.height / 2, 30), p.top + 14), p.bottom - 14) - base.top;
+    const y2 = c.top - base.top + 30;
+    const x1 = p.right - base.left - 1, x2 = c.left - base.left, bend = (x2 - x1) * 0.6;
+    path.setAttribute("d", `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
   }, []);
 
-  useIso(() => { measure(); }, [measure, key, sel?.id, sel?.line, sel?.tick]);
+  useIso(() => { draw(); });
   useEffect(() => {
-    const ro = new ResizeObserver(() => measure());
-    root.current?.querySelectorAll<HTMLElement>("[data-sheet], [data-slip], .slip-head").forEach((el) => ro.observe(el));
-    if (root.current) ro.observe(root.current);
-    document.fonts?.ready.then(measure);
-    return () => ro.disconnect();
-  }, [measure, key]);
-  // Following a line or a quote brings both ends into view.
+    const box = root.current;
+    if (!box) return;
+    let frame = 0;
+    const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
+    const ro = new ResizeObserver(later);
+    ro.observe(box);
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    box.addEventListener("scroll", later, { passive: true, capture: true });
+    box.addEventListener("animationend", later);
+    document.fonts?.ready.then(later);
+    return () => {
+      cancelAnimationFrame(frame); ro.disconnect();
+      window.removeEventListener("scroll", later); window.removeEventListener("resize", later);
+      box.removeEventListener("scroll", later, { capture: true }); box.removeEventListener("animationend", later);
+    };
+  }, [draw]);
+
+  // Opening an item brings its line into view inside the transcript, without moving the page.
   useEffect(() => {
-    if (!sel || !root.current) return;
-    const t = setTimeout(() => root.current?.querySelector(`[data-line="${sel.line}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+    const box = root.current;
+    if (!box || !sel) return;
+    const t = setTimeout(() => {
+      const card = box.querySelector<HTMLElement>(`[data-slip="${sel.id}"]`);
+      if (card && sel.tick > 0 && card.getBoundingClientRect().top < 70) card.scrollIntoView({ block: "start", behavior: glide() });
+      const pane = box.querySelector<HTMLElement>("[data-sheet] > .sheet");
+      const line = pane?.querySelector<HTMLElement>(`[data-line="${lineNo}"]`);
+      if (!pane || !line || !wide()) return;
+      const p = pane.getBoundingClientRect(), l = line.getBoundingClientRect();
+      const top = Math.max(p.top, 70), bottom = Math.min(p.bottom, window.innerHeight);
+      if (l.top < top + 6 || l.bottom > bottom - 6) pane.scrollBy({ top: l.top - top - Math.max(0, bottom - top) * 0.25, behavior: glide() });
+    }, 40);
     return () => clearTimeout(t);
-  }, [sel]);
+  }, [sel, lineNo]);
 
   const evidence = new Set(items.flatMap((i) => i.evidence.map((e) => e.line)));
   const byLine = (n: number) => sorted.find((i) => i.evidence.some((e) => e.line === n));
   const hot = new Set(sorted.find((i) => i.id === hover)?.evidence.map((e) => e.line) ?? []);
   return (
-    <div ref={root} className="record" data-placed={layout ? "" : undefined}>
-      {transcript && <div data-sheet className="record-only-wide min-w-0">
-        <TranscriptView lines={lines} evidenceLines={evidence} selected={new Set(sel ? [sel.line] : [])} hot={hot}
-          onPick={(n) => { const it = byLine(n); if (!it) return; onSelect(it.id, n); setTimeout(() => document.getElementById(`it-${it.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 300); }}
+    <div ref={root} className="record">
+      <div data-sheet className="record-only-wide min-w-0">
+        <TranscriptView lines={lines} evidenceLines={evidence} selected={new Set(lineNo ? [lineNo] : [])} hot={hot}
+          onPick={(n) => { const it = byLine(n); if (!it) return; onSelect(it.id, n); setTimeout(() => document.getElementById(`it-${it.id}`)?.scrollIntoView({ block: "nearest", behavior: glide() }), 120); }}
           onHover={(n) => setHover(n === null ? null : byLine(n)?.id ?? null)} />
-      </div>}
+      </div>
       <div className="min-w-0">
         {before}
-        <ul ref={list} className="slips space-y-3 lg:space-y-0" style={layout ? { height: layout.height } : undefined}>
+        <ul className="slips space-y-2">
           {sorted.map((it, i) => (
-            <li key={it.id} id={`it-${it.id}`} data-slip={it.id} className={cn("scroll-mt-24", (sel?.id === it.id || hover === it.id) && "z-10", !layout && "lg:mb-3")} style={layout ? { transform: `translateY(${layout.y[it.id] ?? 0}px)` } : undefined}>
+            <li key={it.id} id={`it-${it.id}`} data-slip={it.id} className="scroll-mt-24">
               {slip(it, i + 1, (on) => setHover(on ? it.id : null))}
             </li>
           ))}
         </ul>
         {after}
       </div>
-      {layout && transcript && <svg aria-hidden className="threads pointer-events-none absolute left-0 top-0 hidden lg:block" width={layout.width} height={layout.total} viewBox={`0 0 ${layout.width} ${layout.total}`}>
-        {layout.paths.map((p) => <path key={p.id} d={p.d} pathLength={p.kind === "thread-call" ? undefined : 1} className={cn("thread", p.kind || "thread-new", (sel?.id === p.id || hover === p.id) && "thread-on")} />)}
-      </svg>}
+      <svg aria-hidden className="threads pointer-events-none absolute left-0 top-0 hidden h-full w-full overflow-visible lg:block">
+        <path key={current?.id ?? "none"} ref={thread} data-item={current?.id} data-at={lineNo || undefined}
+          className={cn("thread thread-on", current?.done ? "thread-done" : current && openAmbiguities(current).length ? "thread-call" : "thread-new")} pathLength={current && !current.done && openAmbiguities(current).length ? undefined : 1} />
+      </svg>
     </div>
   );
 }

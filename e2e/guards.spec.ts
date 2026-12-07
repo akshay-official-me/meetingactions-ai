@@ -1,6 +1,6 @@
 // Browser checks for defects found in earlier products.
 import { expect, test, type Page } from "@playwright/test";
-import { card, item, signIn, tab, watchErrors } from "./helpers";
+import { card, item, openItem, signIn, tab, watchErrors } from "./helpers";
 
 const emails = "/app/meeting/?id=m-ops&tab=emails";
 const approve = async (page: Page) => {
@@ -33,6 +33,7 @@ test("hand-written text survives reload, fact changes and replacing needs a yes"
   await page.reload();
   await expect(card(page, "Marcus Webb").getByLabel("Message")).toHaveValue("My own words for Marcus.");
   await tab(page, /^Actions \d/).click();
+  await openItem(item(page, /Marcus Webb|rota/i));
   await item(page, /Marcus Webb|rota/i).getByRole("button", { name: "Edit wording" }).click();
   await page.getByLabel("Task wording").fill("Typed and left without pressing anything");
   await tab(page, /^Emails/).click();
@@ -58,6 +59,7 @@ test("undo takes back only its own change", async ({ page }) => {
   await signIn(page);
   await page.goto("/app/meeting/?id=m-ops");
   const a = page.locator("li[id^='it-']").nth(0), b = page.locator("li[id^='it-']").nth(1);
+  await openItem(a);
   const before = await a.getByLabel("Owner").inputValue();
   await a.getByLabel("Owner").selectOption("Tom Okafor" === before ? "Dev Raman" : "Tom Okafor");
   await b.getByRole("checkbox", { name: "Done" }).check();
@@ -153,7 +155,9 @@ test("a coordinator cannot approve and a viewer cannot edit", async ({ page }) =
   await page.evaluate(() => localStorage.clear());
   await signIn(page, "Viewer");
   await page.goto("/app/meeting/?id=m-ops");
-  await expect(page.locator("li[id^='it-']").first().getByLabel("Owner")).toBeDisabled();
+  const row = page.locator("li[id^='it-']").first();
+  await openItem(row);
+  await expect(row.getByLabel("Owner")).toBeDisabled();
 });
 
 test("dialogs are fully visible at 360px", async ({ page }) => {

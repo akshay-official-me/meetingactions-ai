@@ -89,7 +89,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
 
       {(tab === "actions" || tab === "decisions") && (
         <>
-          <div className="no-print -mx-1 mb-4 flex flex-wrap items-center gap-1">
+          <div className="no-print rail-x -mx-1 mb-4 flex items-center gap-1 overflow-x-auto px-0.5 py-1 [&>*]:shrink-0 sm:flex-wrap">
             {canEdit && <Button variant="outline" onClick={() => { setDraft({ ...draft, kind: tab === "actions" ? "action" : "decision" }); setDialog("add"); }}><Icon name="plus" size={16} />Add from a line</Button>}
             <span className="kicker ml-auto hidden px-2 sm:block">Take it with you</span>
             <Button variant="ghost" className={quiet} onClick={() => download(`${name}.csv`, toCsv(m.items, m.title, m.date), "text/csv")}>CSV</Button>
@@ -102,7 +102,7 @@ export function MeetingView({ m, tab: asked, focus }: { m: Meeting; tab: string;
             after={tab === "actions" && earlier.length > 0 ? (
               <section aria-labelledby="earlier-h" className="mt-8">
                 <h2 id="earlier-h" className="mb-2 text-lg">Still open from earlier meetings in this series</h2>
-                <ul className="space-y-2">{earlier.map((r) => <li key={r.key}><Card bar="var(--amber)"><Link href={meetingHref(r.m.id, "actions", r.it.id)} className={`${linkCls} text-sm`}>{r.it.text}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{r.it.owner ?? "No owner"} · {formatDate(r.m.date)} <StatusChip status={statusOf(r.it, r.today)} due={r.it.due} item={r.it} /></p></Card></li>)}</ul>
+                <ul className="space-y-2">{earlier.map((r) => <li key={r.key}><Card bar={statusOf(r.it, r.today) === "overdue" ? "var(--marker)" : "var(--amber)"}><Link href={meetingHref(r.m.id, "actions", r.it.id)} className={`${linkCls} -my-2 text-sm`}>{r.it.text}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{r.it.owner ?? "No owner"} · {formatDate(r.m.date)} <StatusChip status={statusOf(r.it, r.today)} due={r.it.due} item={r.it} /></p></Card></li>)}</ul>
               </section>
             ) : undefined} />
         </>

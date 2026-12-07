@@ -7,7 +7,7 @@ const clock = (t?: string) => t?.replace(/^00:/, "");
 /** The record itself: numbered lines on a ruled sheet. Lines that produced an item are inked and can be followed back. */
 export function TranscriptView({ lines, evidenceLines, selected, hot, onPick, onHover }: { lines: Line[]; evidenceLines: Set<number>; selected: Set<number>; hot?: Set<number>; onPick?: (line: number) => void; onHover?: (line: number | null) => void }) {
   return (
-    <div data-print-flow role="region" aria-label="Transcript with evidence lines marked" className="sheet overflow-hidden py-2">
+    <div data-print-flow tabIndex={0} role="region" aria-label="Transcript with evidence lines marked" className="sheet overflow-hidden py-2">
       <ol>
         {lines.map((l) => {
           const ev = evidenceLines.has(l.n);

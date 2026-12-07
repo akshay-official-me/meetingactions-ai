@@ -8,6 +8,12 @@ export async function signIn(page: Page, who?: string) {
 }
 export const card = (page: Page, owner: string) => page.locator("main li").filter({ has: page.getByRole("heading", { name: owner, exact: true }) }).first();
 export const item = (page: Page, text: RegExp) => page.locator("li[id^='it-']").filter({ hasText: text }).first();
+/** Opens one row of the list, unless it is open already (only one is at a time). */
+export async function openItem(row: Locator) {
+  const toggle = row.locator("[data-toggle]");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
 export function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

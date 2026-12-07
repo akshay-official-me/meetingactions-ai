@@ -82,26 +82,26 @@ export default function Desk() {
         <div role="group" aria-label="Recent meetings" className="rail-x -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1 max-lg:[mask-image:linear-gradient(90deg,#000_86%,transparent)]">
           {meetings.slice(0, 4).map((x) => (
             <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => setPicked(x.id)} className={cn("flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs", x.id === m.id ? "border-foreground bg-foreground font-semibold text-background" : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground")}>
-              <span className="whitespace-nowrap">{shortDate(x.date)}</span><span className="max-w-32 truncate">{x.series || x.title}</span>
+              <span className="whitespace-nowrap">{shortDate(x.date)}</span><span className="whitespace-nowrap">{x.series || x.title}</span>
               {openCalls(x) > 0 && <span className="flex items-center gap-1 font-mono text-[10px]"><i aria-hidden className="h-2 w-2 rounded-full bg-amber" />{openCalls(x)}<span className="sr-only"> calls waiting</span></span>}
             </button>
           ))}
         </div>
         <Setup />
       </div>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div className="min-w-0 flex-1 basis-96">
           <p className="kicker flex flex-wrap items-center gap-3"><span>{m.id === meetings[0].id ? "Latest on your desk" : "On your desk"} · {formatDate(m.date)} · {actions.length} action{actions.length === 1 ? "" : "s"}</span>{m.isSample && <SampleChip />}</p>
-          <h1 className="mt-1.5 max-w-3xl break-words text-3xl sm:text-[2.75rem] sm:leading-[1.02]">{m.title}</h1>
+          <h1 className="mt-1 break-words text-3xl lg:text-[2.1rem] lg:leading-[1.1]">{m.title}</h1>
         </div>
         <Link href={meetingHref(m.id)} className={btnOutline}>Open the meeting<Icon name="chevron" size={14} /></Link>
       </div>
       {todo.length > 0 ? (
-        <p className="mb-6 flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1.5 text-sm">
-          <span className="mr-2 text-muted-foreground">Across all meetings</span>
-          {todo.map((t) => <Link key={t.href} href={t.href} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 hover:bg-card"><i aria-hidden className={cn("h-2.5 w-2.5 rounded-full", t.dot)} /><b className="font-display text-lg tabular-nums">{t.n}</b> {t.label}<Icon name="chevron" size={12} /></Link>)}
+        <p className="mb-3 grid auto-cols-fr grid-flow-col border-y border-border py-0.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-1">
+          <span className="mr-2 hidden text-muted-foreground sm:inline">Across all meetings</span>
+          {todo.map((t) => <Link key={t.href} href={t.href} className="flex min-h-14 flex-col items-center justify-start rounded-xl px-1 pt-1 text-center text-xs leading-tight hover:bg-card sm:min-h-11 sm:flex-row sm:justify-center sm:gap-2 sm:pt-0 sm:rounded-full sm:px-3 sm:text-sm"><span className="flex items-center gap-1.5"><i aria-hidden className={cn("h-2.5 w-2.5 rounded-full", t.dot)} /><b className="font-display text-lg tabular-nums">{t.n}</b></span> <span>{t.label}</span><Icon name="chevron" size={12} className="hidden sm:block" /></Link>)}
         </p>
-      ) : <p className="mb-6 border-y border-border py-3 text-sm text-muted-foreground">Nothing is waiting on you: no vague owners or dates, nothing overdue, no drafts to approve.</p>}
+      ) : <p className="mb-3 border-y border-border py-3 text-sm text-muted-foreground">Nothing is waiting on you: no vague owners or dates, nothing overdue, no drafts to approve.</p>}
       <Marked key={m.id} m={m} items={actions} before={actions.length === 0 ? <Empty title="No actions here" body="Nothing in this transcript was read as an action." action={<Link href={meetingHref(m.id)} className={linkCls}>Open the meeting</Link>} /> : undefined} />
       {overdue.length > 0 && (
         <section aria-labelledby="late-h" className="mt-12">
