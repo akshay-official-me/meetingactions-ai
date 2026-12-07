@@ -45,7 +45,7 @@ export function Table({ items, picks }: { items: Item[]; picks: Picks }) {
                 <p className="mt-1.5 font-record text-[0.95rem] italic leading-snug text-muted-foreground"><span className="mk">&ldquo;{it.evidence[0].quote}&rdquo;</span></p>
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"><span className="font-mono">{clock(it.evidence[0].line)}</span><span className={cn(!it.due && "text-amber")}>{it.due ? `Due ${shortDate(it.due)}` : "No date"}</span>{openAmbiguities(it).some((a) => a.code === "due-vague") && <span className="font-semibold text-amber">Date unclear</span>}</p>
                 {(!seat || it.humanOwner) && (
-                  <label className="mt-2 block text-xs font-semibold">{seat ? "Handed over by you" : "Hand it to"}
+                  <label className="mt-2 block text-xs font-semibold">{seat ? "Handed over by you" : "Hand it to"}<span className="sr-only">: {it.text}</span>
                     <select value={it.owner ?? ""} onChange={(e) => picks.owner(it.id, e.target.value || null)} className="mt-1 min-h-11 w-full rounded-full border border-dashed border-amber bg-paper px-3.5 text-sm font-medium">
                       <option value="">Nobody yet</option>
                       {PEOPLE.map((p) => <option key={p} value={p}>{p}</option>)}
